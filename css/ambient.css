@@ -27,8 +27,8 @@ body {
     border-radius: 50%;
     pointer-events: none;
     background: radial-gradient(circle,
-            rgba(202, 138, 4, 0.14) 0%,
-            rgba(202, 138, 4, 0.055) 38%,
+            rgba(202, 138, 4, 0.2) 0%,
+            rgba(202, 138, 4, 0.075) 38%,
             transparent 72%);
     transform: translate3d(-500px, -500px, 0);
     will-change: transform;
@@ -54,6 +54,65 @@ body > section {
 body > section > .container {
     position: relative;
     z-index: 3;
+}
+
+/* Translucent surfaces let the ambient light blur through the glass. */
+#projects .grid > div,
+#skills .grid > div,
+body > section .rounded-lg.overflow-hidden.shadow-lg {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    background-color: rgba(23, 23, 23, 0.58);
+    background-image: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.055),
+            rgba(255, 255, 255, 0.012) 48%,
+            rgba(202, 138, 4, 0.028));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 45px rgba(0, 0, 0, 0.28);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+}
+
+body > section span[class*="bg-neutral-700"] {
+    background-color: rgba(255, 255, 255, 0.055);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: rgba(245, 245, 245, 0.82);
+}
+
+nav.fixed {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(180deg, rgba(15, 15, 15, 0.78), rgba(5, 5, 5, 0.58));
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(202, 138, 4, 0.06);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+}
+
+nav.fixed a {
+    transition: color 250ms ease, text-shadow 250ms ease;
+}
+
+nav.fixed a:hover {
+    color: #fbbf24;
+    text-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+}
+
+#mobile-menu {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(8, 8, 8, 0.9);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+}
+
+#footer-container footer.bg-black {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(5, 5, 5, 0.72), rgba(0, 0, 0, 0.88));
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+}
+
+#about img[alt="My pic"] {
+    border-color: rgba(202, 138, 4, 0.35);
+    box-shadow: 0 0 35px rgba(202, 138, 4, 0.12), 0 18px 45px rgba(0, 0, 0, 0.3);
 }
 
 .ambient-ray {
@@ -113,7 +172,7 @@ body > section > .container {
 
 #projects .grid > div,
 #skills .grid > div {
-    transition: border-color 350ms ease, box-shadow 350ms ease, transform 300ms ease;
+    transition: border-color 350ms ease, background-color 350ms ease, box-shadow 350ms ease, transform 300ms ease;
 }
 
 #projects .grid > div > img {
@@ -152,11 +211,69 @@ body > section > .container {
     }
 }
 
+/* Warm metallic buttons with a restrained specular sheen. */
+a[class*="from-amber-600"] {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    background: linear-gradient(110deg,
+            #78350f 0%,
+            #b45309 25%,
+            #f59e0b 48%,
+            #fbbf24 60%,
+            #b45309 82%,
+            #78350f 100%);
+    background-size: 220% 100%;
+    background-position: 0% 50%;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(120, 53, 15, 0.35),
+        0 8px 24px rgba(245, 158, 11, 0.14);
+    color: #fff7ed;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    transition: background-position 550ms ease, border-color 300ms ease,
+        box-shadow 300ms ease, transform 300ms ease, filter 300ms ease;
+}
+
+a[class*="from-amber-600"]::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    bottom: -60%;
+    left: -35%;
+    width: 28%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    transform: rotate(18deg) translateX(-180%);
+    transition: transform 750ms ease;
+}
+
+a[class*="from-amber-600"]:hover {
+    border-color: rgba(253, 230, 138, 0.72);
+    background-position: 100% 50%;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 0 26px rgba(245, 158, 11, 0.28),
+        0 12px 30px rgba(0, 0, 0, 0.32);
+    color: #ffffff;
+    filter: brightness(1.06);
+}
+
+a[class*="from-amber-600"]:hover::after {
+    transform: rotate(18deg) translateX(520%);
+}
+
+a[class*="from-amber-600"]:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 3px;
+}
+
 @media (hover: hover) {
     #projects .grid > div:hover,
     #skills .grid > div:hover {
-        border-color: rgba(202, 138, 4, 0.55);
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 28px rgba(202, 138, 4, 0.07);
+        border-color: rgba(251, 191, 36, 0.38);
+        background-color: rgba(28, 25, 23, 0.66);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            0 18px 50px rgba(0, 0, 0, 0.36),
+            0 0 32px rgba(245, 158, 11, 0.12);
     }
 
     #projects .grid > div:hover > img {
@@ -177,6 +294,17 @@ body > section > .container {
     }
 
     #ambient-cursor-glow {
+        display: none;
+    }
+
+    a[class*="from-amber-600"],
+    a[class*="from-amber-600"]::after,
+    #projects .grid > div,
+    #skills .grid > div {
+        transition: none;
+    }
+
+    a[class*="from-amber-600"]::after {
         display: none;
     }
 

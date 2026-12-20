@@ -41,7 +41,7 @@
         return {
             baseX: Math.random() * width,
             y: randomY ? Math.random() * height : -30,
-            size: 9 + Math.random() * 13 * depth,
+            size: 12 + Math.random() * 16 * depth,
             speed: 7 + Math.random() * 9 * depth,
             wind: -2 + Math.random() * 5,
             sway: 8 + Math.random() * 15,
@@ -49,7 +49,7 @@
             phaseSpeed: 0.35 + Math.random() * 0.45,
             angle: Math.random() * Math.PI * 2,
             rotationSpeed: -0.12 + Math.random() * 0.24,
-            alpha: 0.1 + Math.random() * 0.12,
+            alpha: 0.12 + Math.random() * 0.14,
             amber: Math.random() < 0.22,
             depth
         };
@@ -74,41 +74,57 @@
     function drawFeather(feather) {
         const x = feather.baseX + Math.sin(feather.phase) * feather.sway + pointerX * 18 * feather.depth;
         const y = feather.y + pointerY * 12 * feather.depth;
-        const scale = feather.size / 24;
+        const scale = feather.size / 32;
         const color = feather.amber ? '202, 138, 4' : '229, 229, 229';
 
         context.save();
         context.translate(x, y);
         context.rotate(feather.angle + Math.sin(feather.phase) * 0.2);
         context.scale(scale, scale);
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
 
+        // A diagonal quill and an open, asymmetric vane read as a feather.
         context.beginPath();
-        context.moveTo(0, -14);
-        context.bezierCurveTo(8, -10, 11, -1, 6, 7);
-        context.bezierCurveTo(4, 11, 1, 13, 0, 15);
-        context.bezierCurveTo(-2, 10, -9, 7, -8, 0);
-        context.bezierCurveTo(-7, -8, -3, -12, 0, -14);
+        context.moveTo(3.13, 9.62);
+        context.quadraticCurveTo(2.25, 10.5, 1.01, 10.5);
+        context.lineTo(-10.5, 10.5);
+        context.lineTo(-10.5, -1.01);
+        context.quadraticCurveTo(-10.5, -2.4, -9.62, -3.13);
+        context.lineTo(-0.38, -12.38);
+        context.bezierCurveTo(1.8, -16.5, 10.05, -16.8, 12.36, -9);
+        context.bezierCurveTo(13.5, -6, 13.2, -2.25, 12.36, 0.36);
         context.closePath();
-        context.fillStyle = `rgba(${color}, ${feather.alpha})`;
-        context.fill();
 
-        context.beginPath();
-        context.moveTo(0, -12);
-        context.quadraticCurveTo(2, 1, 0, 18);
-        context.strokeStyle = `rgba(${color}, ${feather.alpha * 1.45})`;
-        context.lineWidth = 0.65;
+        const fill = context.createLinearGradient(-12, -16, 12, 14);
+        fill.addColorStop(0, `rgba(${color}, ${feather.alpha * 0.32})`);
+        fill.addColorStop(0.55, `rgba(${color}, ${feather.alpha * 0.14})`);
+        fill.addColorStop(1, `rgba(${color}, ${feather.alpha * 0.04})`);
+        context.fillStyle = fill;
+        context.fill();
+        context.strokeStyle = `rgba(${color}, ${feather.alpha * 0.8})`;
+        context.lineWidth = 0.55;
         context.stroke();
 
-        context.lineWidth = 0.45;
-        for (let barbY = -7; barbY <= 7; barbY += 3.5) {
-            const spread = 5 - Math.abs(barbY) * 0.25;
-            context.beginPath();
-            context.moveTo(0, barbY + 3);
-            context.lineTo(spread, barbY);
-            context.moveTo(0, barbY + 3);
-            context.lineTo(-spread, barbY);
-            context.stroke();
-        }
+        // The exposed quill extends beyond the vane, unlike a leaf stem.
+        context.beginPath();
+        context.moveTo(-15, 15);
+        context.quadraticCurveTo(-5.25, 3.75, 6, -6);
+        context.strokeStyle = `rgba(${color}, ${feather.alpha * 1.35})`;
+        context.lineWidth = 0.8;
+        context.stroke();
+
+        // Three fine barbs keep the silhouette simple at ambient sizes.
+        context.beginPath();
+        context.moveTo(-8.7, 9);
+        context.lineTo(1.8, 9);
+        context.moveTo(-4.5, 4.5);
+        context.lineTo(8.23, 4.5);
+        context.moveTo(0, 0);
+        context.lineTo(10.8, 0);
+        context.strokeStyle = `rgba(${color}, ${feather.alpha * 0.95})`;
+        context.lineWidth = 0.5;
+        context.stroke();
 
         context.restore();
     }
