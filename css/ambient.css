@@ -1,0 +1,170 @@
+/* Subtle ambient motion, loaded by js/script.js. */
+body {
+    isolation: isolate;
+}
+
+#ambient-canvas,
+.ambient-rays {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#ambient-canvas,
+.ambient-rays {
+    z-index: 0;
+}
+
+.ambient-rays {
+    overflow: hidden;
+}
+
+#nav-container,
+#footer-container,
+body > section {
+    position: relative;
+    z-index: 1;
+}
+
+/* Let the ambient layer show through without reducing text contrast. */
+body > section.bg-neutral-950 {
+    background-color: rgba(10, 10, 10, 0.82);
+}
+
+body > section.bg-black,
+#footer-container footer.bg-black {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.ambient-ray {
+    position: absolute;
+    inset: -30% -20%;
+    background: linear-gradient(112deg,
+            transparent 38%,
+            rgba(202, 138, 4, 0.12) 47%,
+            rgba(245, 245, 245, 0.045) 50%,
+            transparent 60%);
+    opacity: 0.55;
+    will-change: transform, opacity;
+    animation: ambient-ray-drift 22s ease-in-out infinite alternate;
+}
+
+.ambient-ray-secondary {
+    background: linear-gradient(102deg,
+            transparent 44%,
+            rgba(245, 245, 245, 0.05) 50%,
+            rgba(202, 138, 4, 0.07) 53%,
+            transparent 63%);
+    animation-duration: 30s;
+    animation-delay: -9s;
+}
+
+@keyframes ambient-ray-drift {
+    0% {
+        transform: translate3d(-4%, -2%, 0) rotate(-4deg);
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 0.65;
+    }
+
+    100% {
+        transform: translate3d(5%, 3%, 0) rotate(5deg);
+        opacity: 0.4;
+    }
+}
+
+/* JS only adds these classes when IntersectionObserver is available. */
+.ambient-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+        opacity 700ms ease var(--ambient-delay, 0ms),
+        transform 700ms cubic-bezier(0.215, 0.61, 0.355, 1) var(--ambient-delay, 0ms),
+        border-color 350ms ease,
+        box-shadow 350ms ease;
+}
+
+.ambient-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+#projects .grid > div,
+#skills .grid > div {
+    transition: border-color 350ms ease, box-shadow 350ms ease, transform 300ms ease;
+}
+
+#projects .grid > div > img {
+    transition: transform 600ms cubic-bezier(0.215, 0.61, 0.355, 1), filter 600ms ease;
+}
+
+#home .max-w-2xl > p {
+    animation: ambient-hero-copy 1s ease 350ms backwards;
+}
+
+#home .max-w-2xl > a {
+    animation: ambient-hero-button 900ms cubic-bezier(0.215, 0.61, 0.355, 1) 600ms backwards;
+}
+
+@keyframes ambient-hero-copy {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+
+    to {
+        opacity: 0.9;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes ambient-hero-button {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (hover: hover) {
+    #projects .grid > div:hover,
+    #skills .grid > div:hover {
+        border-color: rgba(202, 138, 4, 0.55);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 28px rgba(202, 138, 4, 0.07);
+    }
+
+    #projects .grid > div:hover > img {
+        transform: scale(1.025);
+        filter: brightness(1.07);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .ambient-ray,
+    #home .max-w-2xl > p,
+    #home .max-w-2xl > a {
+        animation: none !important;
+    }
+
+    .ambient-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    #projects .grid > div > img {
+        transition: none;
+    }
+}

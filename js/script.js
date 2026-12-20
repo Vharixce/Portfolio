@@ -1,64 +1,94 @@
-// Mobile Navigation Toggle
-document.getElementById('hamburger').addEventListener('click', function() {
-    document.getElementById('mobile-menu').classList.toggle('hidden');
-});
+const portfolioScriptUrl = document.currentScript ? document.currentScript.src : '';
+const portfolioMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Smooth Scrolling for Navigation Links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
+// Delegate navigation events because layout.html is loaded asynchronously.
+document.addEventListener('click', function (event) {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
 
-        const targetId = this.getAttribute('href');
-        const targetElement = document.querySelector(targetId);
+    const hamburger = event.target.closest('#hamburger');
+    if (hamburger) {
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenu) {
+            mobileMenu.classList.toggle('hidden');
+        }
+        return;
+    }
+
+    const anchor = event.target.closest('a[href^="#"]');
+    if (anchor) {
+        const targetId = anchor.getAttribute('href');
+        const targetElement = targetId && targetId !== '#' ? document.querySelector(targetId) : null;
 
         if (targetElement) {
-            // Close mobile menu if open
-            document.getElementById('mobile-menu').classList.add('hidden');
-
-            // Scroll to the target element
-            window.scrollTo({
-                top: targetElement.offsetTop - 60, // Offset for navbar height
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.copy-link').forEach(function(link) {
-        link.addEventListener('click', function(event) {
             event.preventDefault();
-            const textToCopy = link.textContent;
-            navigator.clipboard.writeText(textToCopy).then(function() {
-                alert('Text copied to clipboard: ' + textToCopy);
-            }).catch(function(err) {
-                console.error('Could not copy text: ', err);
-            });
-        });
-    });
-});
-
-tailwind.config = {
-    theme: {
-        extend: {
-            colors: {
-                primary: '#289c68',
-                secondary: '#099492',
-                tertiary: '#ab002b',
-                dark: '#000000', // Black
-                light: '#ffffff' // White
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) {
+                mobileMenu.classList.add('hidden');
             }
+
+            window.scrollTo({
+                top: targetElement.offsetTop - 60,
+                behavior: portfolioMotionQuery.matches ? 'auto' : 'smooth'
+            });
         }
     }
+
+    const copyLink = event.target.closest('.copy-link');
+    if (copyLink) {
+        event.preventDefault();
+        const textToCopy = copyLink.textContent;
+
+        if (!navigator.clipboard) {
+            console.error('Clipboard access is not available.');
+            return;
+        }
+
+        navigator.clipboard.writeText(textToCopy).then(function () {
+            alert('Text copied to clipboard: ' + textToCopy);
+        }).catch(function (err) {
+            console.error('Could not copy text: ', err);
+        });
+    }
+});
+
+if (window.tailwind) {
+    window.tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#289c68',
+                    secondary: '#099492',
+                    tertiary: '#ab002b',
+                    dark: '#000000',
+                    light: '#ffffff'
+                }
+            }
+        }
+    };
 }
 
-// --- Custom Grid Overlay Effect ---
-// Get a reference to the overlay element.
 const gridOverlay = document.getElementById('grid-overlay');
+if (gridOverlay && !portfolioMotionQuery.matches) {
+    document.addEventListener('mousemove', function (event) {
+        const pos = `${event.clientX}px ${event.clientY}px`;
+        gridOverlay.style.maskPosition = pos;
+        gridOverlay.style.webkitMaskPosition = pos;
+    });
+}
 
-document.addEventListener('mousemove', function(e) {
-    // Update the mask position to follow the cursor
-    const pos = `${e.clientX}px ${e.clientY}px`;
-    gridOverlay.style.maskPosition = pos;
-    gridOverlay.style.webkitMaskPosition = pos;
-});
+// Load the shared ambient layer on every page that includes this script.
+if (portfolioScriptUrl && !document.querySelector('script[data-ambient]')) {
+    const ambientStyles = document.createElement('link');
+    ambientStyles.rel = 'stylesheet';
+    ambientStyles.href = new URL('../css/ambient.css', portfolioScriptUrl).href;
+    ambientStyles.dataset.ambient = 'true';
+    document.head.appendChild(ambientStyles);
+
+    const ambientScript = document.createElement('script');
+    ambientScript.src = new URL('ambient.js', portfolioScriptUrl).href;
+    ambientScript.dataset.ambient = 'true';
+    ambientScript.async = false;
+    document.body.appendChild(ambientScript);
+}
