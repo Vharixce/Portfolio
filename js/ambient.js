@@ -34,6 +34,10 @@
     let cursorTargetY = -500;
     let cursorX = -500;
     let cursorY = -500;
+    let pointerActive = false;
+    let pointerEnergy = 0;
+    let ambientTime = 0;
+    let rayCountdown = 7 + Math.random() * 7;
 
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
@@ -69,6 +73,125 @@
         const count = width < 640 ? 5 : width < 1200 ? 8 : 11;
         feathers = Array.from({ length: count }, () => createFeather());
         draw();
+    }
+
+    function shiftRays() {
+        const shiftX = (Math.random() - 0.5) * Math.min(width * 0.12, 160);
+        const shiftY = (Math.random() - 0.5) * Math.min(height * 0.12, 120);
+        const angle = (Math.random() - 0.5) * 4;
+
+        rays.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${angle}deg)`;
+        rays.style.opacity = (0.72 + Math.random() * 0.28).toFixed(2);
+    }
+
+    function gridHash(column, row, orientation) {
+        const value = Math.sin(column * 12.9898 + row * 78.233 + orientation * 37.719) * 43758.5453;
+        return value - Math.floor(value);
+    }
+
+    function drawAxonometricGrid() {
+        if (!pointerActive || motionQuery.matches) {
+            return;
+        }
+
+        const radius = Math.min(230, Math.max(150, width * 0.16));
+        const size = width < 640 ? 30 : 38;
+        const rowHeight = size * Math.sqrt(3) / 2;
+        const centerX = cursorTargetX;
+        const centerY = cursorTargetY;
+        const left = centerX - radius;
+        const right = centerX + radius;
+        const top = centerY - radius;
+        const bottom = centerY + radius;
+        const firstRow = Math.floor(top / rowHeight) - 1;
+        const lastRow = Math.ceil(bottom / rowHeight) + 1;
+        const rows = [];
+
+        for (let row = firstRow; row <= lastRow; row += 1) {
+            const offset = Math.abs(row % 2) * size / 2;
+            rows.push({
+                index: row,
+                y: row * rowHeight,
+                offset,
+                firstColumn: Math.floor((left - offset) / size) - 1,
+                lastColumn: Math.ceil((right - offset) / size) + 1
+            });
+        }
+
+        const gradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+        const lineAlpha = 0.018 + pointerEnergy * 0.028;
+        gradient.addColorStop(0, `rgba(229, 229, 229, ${lineAlpha})`);
+        gradient.addColorStop(0.55, `rgba(229, 229, 229, ${lineAlpha * 0.55})`);
+        gradient.addColorStop(1, 'rgba(229, 229, 229, 0)');
+
+        function paintTriangle(ax, ay, bx, by, cx, cy, hash) {
+            const triangleX = (ax + bx + cx) / 3;
+            const triangleY = (ay + by + cy) / 3;
+            const distance = Math.hypot(triangleX - centerX, triangleY - centerY);
+
+            if (distance >= radius || hash < 0.78) {
+                return;
+            }
+
+            const falloff = 1 - distance / radius;
+            const shimmer = 0.5 + 0.5 * Math.sin(ambientTime * 2.8 + hash * 24);
+            const alpha = pointerEnergy * 0.085 * falloff * falloff * (0.2 + shimmer * 0.8);
+
+            if (alpha < 0.004) {
+                return;
+            }
+
+            context.beginPath();
+            context.moveTo(ax, ay);
+            context.lineTo(bx, by);
+            context.lineTo(cx, cy);
+            context.closePath();
+            context.fillStyle = hash > 0.92
+                ? `rgba(245, 158, 11, ${alpha})`
+                : `rgba(229, 229, 229, ${alpha * 0.7})`;
+            context.fill();
+        }
+
+        context.save();
+        context.beginPath();
+
+        rows.forEach((gridRow) => {
+            const rowStartX = gridRow.firstColumn * size + gridRow.offset;
+            const rowEndX = gridRow.lastColumn * size + gridRow.offset;
+            context.moveTo(rowStartX, gridRow.y);
+            context.lineTo(rowEndX, gridRow.y);
+
+            for (let column = gridRow.firstColumn; column <= gridRow.lastColumn; column += 1) {
+                const x = column * size + gridRow.offset;
+                context.moveTo(x, gridRow.y);
+                context.lineTo(x - size / 2, gridRow.y + rowHeight);
+                context.moveTo(x, gridRow.y);
+                context.lineTo(x + size / 2, gridRow.y + rowHeight);
+            }
+        });
+
+        context.strokeStyle = gradient;
+        context.lineWidth = 0.6;
+        context.stroke();
+
+        if (pointerEnergy > 0.01) {
+            rows.forEach((gridRow) => {
+                for (let column = gridRow.firstColumn; column <= gridRow.lastColumn; column += 1) {
+                    const x = column * size + gridRow.offset;
+                    const y = gridRow.y;
+                    const leftBottomX = x - size / 2;
+                    const rightBottomX = x + size / 2;
+                    const bottomY = y + rowHeight;
+
+                    paintTriangle(x, y, x + size, y, rightBottomX, bottomY,
+                        gridHash(column, gridRow.index, 0));
+                    paintTriangle(x, y, leftBottomX, bottomY, rightBottomX, bottomY,
+                        gridHash(column, gridRow.index, 1));
+                }
+            });
+        }
+
+        context.restore();
     }
 
     function drawFeather(feather) {
@@ -135,6 +258,7 @@
         }
 
         context.clearRect(0, 0, width, height);
+        drawAxonometricGrid();
         feathers.forEach(drawFeather);
     }
 
@@ -144,6 +268,15 @@
         cursorX += (cursorTargetX - cursorX) * 0.18;
         cursorY += (cursorTargetY - cursorY) * 0.18;
         cursorGlow.style.transform = `translate3d(${cursorX - 180}px, ${cursorY - 180}px, 0)`;
+
+        ambientTime += delta;
+        pointerEnergy = Math.max(0, pointerEnergy - delta * 0.85);
+        rayCountdown -= delta;
+
+        if (rayCountdown <= 0) {
+            shiftRays();
+            rayCountdown = 9 + Math.random() * 8;
+        }
 
         feathers.forEach((feather, index) => {
             feather.phase += delta * feather.phaseSpeed;
@@ -192,10 +325,21 @@
             stop();
             pointerX = 0;
             pointerY = 0;
+            pointerActive = false;
+            pointerEnergy = 0;
+            rays.style.transform = '';
+            rays.style.opacity = '';
+            rayCountdown = 7 + Math.random() * 7;
             draw();
         } else {
             start();
         }
+    }
+
+    function deactivatePointer() {
+        pointerActive = false;
+        pointerEnergy = 0;
+        draw();
     }
 
     function initReveals() {
@@ -244,14 +388,26 @@
         }, { passive: true });
 
         window.addEventListener('pointermove', (event) => {
+            if (event.pointerType === 'touch') {
+                deactivatePointer();
+                return;
+            }
+
+            const movement = Math.hypot(event.clientX - cursorTargetX, event.clientY - cursorTargetY);
+            pointerActive = true;
+            pointerEnergy = Math.min(1, pointerEnergy + 0.08 + movement / 160);
             pointerTargetX = (event.clientX / width - 0.5) * 2;
             pointerTargetY = (event.clientY / height - 0.5) * 2;
             cursorTargetX = event.clientX;
             cursorTargetY = event.clientY;
         }, { passive: true });
 
+        document.addEventListener('pointerleave', deactivatePointer);
+        window.addEventListener('blur', deactivatePointer);
+
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
+                deactivatePointer();
                 stop();
             } else {
                 start();

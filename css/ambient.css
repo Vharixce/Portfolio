@@ -15,6 +15,8 @@ body {
 
 .ambient-rays {
     overflow: hidden;
+    transform-origin: 50% 50%;
+    transition: transform 5s ease, opacity 5s ease;
 }
 
 #ambient-cursor-glow {
@@ -306,6 +308,12 @@ a[class*="from-amber-600"]:focus-visible {
 
     a[class*="from-amber-600"]::after {
         display: none;
+    }
+
+    .ambient-rays {
+        transform: none !important;
+        opacity: 1 !important;
+        transition: none;
     }
 
     .ambient-ray,
