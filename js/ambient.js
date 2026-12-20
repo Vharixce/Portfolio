@@ -122,7 +122,8 @@
         }
 
         const radius = Math.min(230, Math.max(150, width * 0.16));
-        const size = width < 640 ? 30 : 38;
+        // Zoom out the complete grid so its cells and triangles stay the same size.
+        const size = width < 640 ? 15 : 19;
         const rowHeight = size * Math.sqrt(3) / 2;
         const centerX = cursorTargetX;
         const centerY = cursorTargetY;
@@ -159,15 +160,6 @@
             if (distance >= radius || hash < 0.78) {
                 return;
             }
-
-            // Keep the grid spacing, but make each shimmering triangle half as large.
-            const triangleScale = 0.5;
-            ax = triangleX + (ax - triangleX) * triangleScale;
-            ay = triangleY + (ay - triangleY) * triangleScale;
-            bx = triangleX + (bx - triangleX) * triangleScale;
-            by = triangleY + (by - triangleY) * triangleScale;
-            cx = triangleX + (cx - triangleX) * triangleScale;
-            cy = triangleY + (cy - triangleY) * triangleScale;
 
             const falloff = 1 - distance / radius;
             const shimmer = 0.5 + 0.5 * Math.sin(ambientTime * 2.8 + hash * 24);
