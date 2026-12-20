@@ -99,18 +99,19 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="max-w-2xl mx-auto">
             <h1 class="text-4xl font-bold mt-4 mb-2 tracking-in-expand text-neutral-50">Project LMNT</h1>
-            <p class="text-xl mb-8 opacity-90 text-neutral-200">Physics-driven earthbending game</p>
+            <p class="text-xl mb-8 opacity-90 text-neutral-200">Physics-driven earthbending game with fully deformable voxel terrain</p>
             <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
                 Back to Projects
             </a>
 
             <div class="flex flex-wrap gap-2 mb-0 justify-center mt-6">
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Unreal Engine 5</span>
+                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Unreal Engine 5.7</span>
                 <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">C++</span>
                 <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Blueprints</span>
                 <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Marching Cubes</span>
                 <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">SDF</span>
                 <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Voxel Terrain</span>
+                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Editor Tooling</span>
                 <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Physics</span>
             </div>
         </div>
@@ -162,25 +163,29 @@
                             <div class="mb-8">
                                 <h5 class="text-xl font-semibold mb-4 text-amber-500">Project Overview</h5>
                                 <p class="mb-6 text-neutral-300 leading-relaxed">
-                                    "Project LMNT" is a physics-driven earthbending game built in Unreal Engine 5. The central design goal is to make the player genuinely feel like an earthbender; not through scripted animations or preset attacks, but through real-time physics-driven terrain manipulation. Chunks of earth can be torn from the ground, grabbed, and hurled at opponents in fast-paced PvP combat inspired by games like The Finals and the Avatar universe.
+                                    "Project LMNT" is a physics-driven earthbending game built in Unreal Engine 5.7. The central design goal is to make the player genuinely feel like an earthbender; not through scripted animations or preset attacks, but through real-time physics-driven terrain manipulation. Chunks of earth can be torn from the ground, grabbed, hurled at opponents, and weld back into the terrain afterwards, in fast-paced PvP combat inspired by games like The Finals and the Avatar universe.
                                 </p>
                             </div>
 
                             <div class="mb-8">
                                 <h5 class="text-xl font-semibold mb-4 text-amber-500">Technical Design</h5>
                                 <p class="mb-4 text-neutral-300 leading-relaxed">
-                                    The game is built around a fully custom C++ voxel pipeline featuring Signed Distance Field (SDF) grid deformation and Marching Cubes mesh generation. Terrain is dynamically carved and extracted into physics-simulated chunks, with multi-chunk neighbor updates handled through a <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">DeformAt</code> and <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">CutAndSpawnChunk</code> system. Physics Handle integration allows grabbing and throwing chunks with center-of-mass alignment, while Procedural Mesh Components serve as real-time collision proxies throughout.
+                                    The game is built around a fully custom C++ voxel pipeline featuring Signed Distance Field (SDF) grid deformation and Marching Cubes mesh generation. Terrain is dynamically carved and extracted into physics-simulated chunks, with multi-chunk neighbor updates handled through a <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">DeformAt</code> and <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">CutAndSpawnChunk</code> system. Physics Handle integration allows grabbing and throwing chunks with center-of-mass alignment, while Procedural Mesh Components serve as real-time collision proxies throughout. A custom island solver detects terrain chunks that have been fully cut loose, and is covered by automated tests.
+                                </p>
+                                <p class="mb-4 text-neutral-300 leading-relaxed">
+                                    Large parts of the game were migrated from Blueprints to C++, with the remaining Blueprint assets only subclassing the C++ classes. Next to the game itself, a dedicated <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">VoxelEditor</code> module adds a MagicaVoxel-like sculpt tool directly inside the Unreal editor, built on the Scriptable Tools Editor Mode framework. Maps are stored as <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">VoxelMapAsset</code> data assets with a material palette system, and the PvP arena is procedurally rebuilt from code via a custom commandlet.
                                 </p>
                             </div>
 
                             <div class="mb-8">
                                 <div class="flex flex-wrap gap-2 mb-6">
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Unreal Engine 5</span>
+                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Unreal Engine 5.7</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">C++</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Blueprints</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Marching Cubes</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">SDF</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Voxel Terrain</span>
+                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Editor Tooling</span>
                                     <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Physics</span>
                                 </div>
                             </div>
