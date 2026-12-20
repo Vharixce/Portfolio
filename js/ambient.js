@@ -4,6 +4,7 @@
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rays = document.createElement('div');
     const canvas = document.createElement('canvas');
+    const cursorGlow = document.createElement('div');
 
     rays.className = 'ambient-rays';
     rays.setAttribute('aria-hidden', 'true');
@@ -12,8 +13,12 @@
     canvas.id = 'ambient-canvas';
     canvas.setAttribute('aria-hidden', 'true');
 
+    cursorGlow.id = 'ambient-cursor-glow';
+    cursorGlow.setAttribute('aria-hidden', 'true');
+
     document.body.insertBefore(rays, document.body.firstChild);
     document.body.insertBefore(canvas, rays.nextSibling);
+    document.body.insertBefore(cursorGlow, canvas.nextSibling);
 
     const context = canvas.getContext('2d');
     let width = window.innerWidth;
@@ -25,6 +30,10 @@
     let pointerTargetY = 0;
     let pointerX = 0;
     let pointerY = 0;
+    let cursorTargetX = -500;
+    let cursorTargetY = -500;
+    let cursorX = -500;
+    let cursorY = -500;
 
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
@@ -63,8 +72,8 @@
     }
 
     function drawFeather(feather) {
-        const x = feather.baseX + Math.sin(feather.phase) * feather.sway + pointerX * 12 * feather.depth;
-        const y = feather.y + pointerY * 8 * feather.depth;
+        const x = feather.baseX + Math.sin(feather.phase) * feather.sway + pointerX * 18 * feather.depth;
+        const y = feather.y + pointerY * 12 * feather.depth;
         const scale = feather.size / 24;
         const color = feather.amber ? '202, 138, 4' : '229, 229, 229';
 
@@ -116,6 +125,9 @@
     function update(delta) {
         pointerX += (pointerTargetX - pointerX) * 0.025;
         pointerY += (pointerTargetY - pointerY) * 0.025;
+        cursorX += (cursorTargetX - cursorX) * 0.18;
+        cursorY += (cursorTargetY - cursorY) * 0.18;
+        cursorGlow.style.transform = `translate3d(${cursorX - 180}px, ${cursorY - 180}px, 0)`;
 
         feathers.forEach((feather, index) => {
             feather.phase += delta * feather.phaseSpeed;
@@ -218,6 +230,8 @@
         window.addEventListener('pointermove', (event) => {
             pointerTargetX = (event.clientX / width - 0.5) * 2;
             pointerTargetY = (event.clientY / height - 0.5) * 2;
+            cursorTargetX = event.clientX;
+            cursorTargetY = event.clientY;
         }, { passive: true });
 
         document.addEventListener('visibilitychange', () => {
@@ -234,6 +248,7 @@
     } else {
         canvas.remove();
         rays.remove();
+        cursorGlow.remove();
     }
 
     initReveals();

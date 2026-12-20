@@ -29,7 +29,7 @@ document.addEventListener('click', function (event) {
             }
 
             window.scrollTo({
-                top: targetElement.offsetTop - 60,
+                top: targetElement.getBoundingClientRect().top + window.scrollY - 60,
                 behavior: portfolioMotionQuery.matches ? 'auto' : 'smooth'
             });
         }
@@ -67,15 +67,6 @@ if (window.tailwind) {
             }
         }
     };
-}
-
-const gridOverlay = document.getElementById('grid-overlay');
-if (gridOverlay && !portfolioMotionQuery.matches) {
-    document.addEventListener('mousemove', function (event) {
-        const pos = `${event.clientX}px ${event.clientY}px`;
-        gridOverlay.style.maskPosition = pos;
-        gridOverlay.style.webkitMaskPosition = pos;
-    });
 }
 
 // Load the shared ambient layer on every page that includes this script.
