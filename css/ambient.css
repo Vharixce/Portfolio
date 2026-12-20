@@ -56,11 +56,6 @@ body > section > .container {
     z-index: 3;
 }
 
-#grid-overlay {
-    opacity: 0.16;
-    filter: invert(1);
-}
-
 .ambient-ray {
     position: absolute;
     inset: -30% -20%;
@@ -181,8 +176,7 @@ body > section > .container {
         scroll-behavior: auto;
     }
 
-    #ambient-cursor-glow,
-    #grid-overlay {
+    #ambient-cursor-glow {
         display: none;
     }
 
