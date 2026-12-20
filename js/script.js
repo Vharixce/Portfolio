@@ -1,5 +1,46 @@
 const portfolioScriptUrl = document.currentScript ? document.currentScript.src : '';
 const portfolioMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const rainStorageKey = 'portfolio-reverse-rain';
+
+function rainPreference() {
+    try {
+        return window.localStorage.getItem(rainStorageKey) !== 'false';
+    } catch (_) {
+        return true;
+    }
+}
+
+function publishRainPreference(enabled) {
+    document.documentElement.classList.toggle('ambient-rain-enabled', enabled);
+    window.dispatchEvent(new CustomEvent('portfolio:rainchange', { detail: { enabled } }));
+}
+
+function updateNavLayer() {
+    const settings = document.getElementById('ambient-settings');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const open = (settings && !settings.hidden) || (mobileMenu && !mobileMenu.classList.contains('hidden'));
+    document.body.classList.toggle('ambient-nav-open', !!open);
+}
+
+function closeAmbientSettings() {
+    const settings = document.getElementById('ambient-settings');
+    const button = document.getElementById('ambient-menu-button');
+    if (settings) {
+        settings.hidden = true;
+    }
+    if (button) {
+        button.setAttribute('aria-expanded', 'false');
+    }
+    updateNavLayer();
+}
+
+function syncAmbientMenu() {
+    const toggle = document.getElementById('ambient-rain-toggle');
+    if (toggle) {
+        toggle.checked = rainPreference();
+    }
+    updateNavLayer();
+}
 
 // Delegate navigation events because layout.html is loaded asynchronously.
 document.addEventListener('click', function (event) {
@@ -7,17 +48,36 @@ document.addEventListener('click', function (event) {
         return;
     }
 
+    const settings = document.getElementById('ambient-settings');
+    const ambientButton = event.target.closest('#ambient-menu-button');
+    if (ambientButton) {
+        event.preventDefault();
+        if (settings) {
+            settings.hidden = !settings.hidden;
+            ambientButton.setAttribute('aria-expanded', String(!settings.hidden));
+        }
+        updateNavLayer();
+        return;
+    }
+
+    if (settings && !settings.hidden && !event.target.closest('#ambient-settings')) {
+        closeAmbientSettings();
+    }
+
     const hamburger = event.target.closest('#hamburger');
     if (hamburger) {
         const mobileMenu = document.getElementById('mobile-menu');
         if (mobileMenu) {
             mobileMenu.classList.toggle('hidden');
+            hamburger.setAttribute('aria-expanded', String(!mobileMenu.classList.contains('hidden')));
         }
+        updateNavLayer();
         return;
     }
 
     const anchor = event.target.closest('a[href^="#"]');
     if (anchor) {
+        closeAmbientSettings();
         const targetId = anchor.getAttribute('href');
         const targetElement = targetId && targetId !== '#' ? document.querySelector(targetId) : null;
 
@@ -27,6 +87,11 @@ document.addEventListener('click', function (event) {
             if (mobileMenu) {
                 mobileMenu.classList.add('hidden');
             }
+            const mobileButton = document.getElementById('hamburger');
+            if (mobileButton) {
+                mobileButton.setAttribute('aria-expanded', 'false');
+            }
+            updateNavLayer();
 
             window.scrollTo({
                 top: targetElement.getBoundingClientRect().top + window.scrollY - 60,
@@ -52,6 +117,34 @@ document.addEventListener('click', function (event) {
         });
     }
 });
+
+document.addEventListener('change', function (event) {
+    if (!event.target || event.target.id !== 'ambient-rain-toggle') {
+        return;
+    }
+
+    const enabled = !!event.target.checked;
+    try {
+        window.localStorage.setItem(rainStorageKey, String(enabled));
+    } catch (_) {
+        // The visual still works when storage is unavailable.
+    }
+    publishRainPreference(enabled);
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+        closeAmbientSettings();
+    }
+});
+
+const navContainer = document.getElementById('nav-container');
+if (navContainer && typeof MutationObserver !== 'undefined') {
+    const menuObserver = new MutationObserver(syncAmbientMenu);
+    menuObserver.observe(navContainer, { childList: true, subtree: true });
+}
+syncAmbientMenu();
+publishRainPreference(rainPreference());
 
 if (window.tailwind) {
     window.tailwind.config = {

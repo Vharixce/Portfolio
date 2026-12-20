@@ -2,8 +2,10 @@
     'use strict';
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const rainStorageKey = 'portfolio-reverse-rain';
     const rays = document.createElement('div');
     const canvas = document.createElement('canvas');
+    const rainCanvas = document.createElement('canvas');
     const cursorGlow = document.createElement('div');
 
     rays.className = 'ambient-rays';
@@ -16,11 +18,16 @@
     cursorGlow.id = 'ambient-cursor-glow';
     cursorGlow.setAttribute('aria-hidden', 'true');
 
+    rainCanvas.id = 'ambient-rain-canvas';
+    rainCanvas.setAttribute('aria-hidden', 'true');
+
     document.body.insertBefore(rays, document.body.firstChild);
     document.body.insertBefore(canvas, rays.nextSibling);
     document.body.insertBefore(cursorGlow, canvas.nextSibling);
+    document.body.insertBefore(rainCanvas, cursorGlow.nextSibling);
 
     const context = canvas.getContext('2d');
+    const rainContext = rainCanvas.getContext('2d');
     let width = window.innerWidth;
     let height = window.innerHeight;
     let feathers = [];
@@ -38,6 +45,15 @@
     let pointerEnergy = 0;
     let ambientTime = 0;
     let rayCountdown = 7 + Math.random() * 7;
+    let raindrops = [];
+    let rainCountdown = 0.35;
+    let rainEnabled = true;
+
+    try {
+        rainEnabled = window.localStorage.getItem(rainStorageKey) !== 'false';
+    } catch (_) {
+        // Storage can be unavailable in private browsing; the visual still works.
+    }
 
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
@@ -69,6 +85,17 @@
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        rainCanvas.width = canvas.width;
+        rainCanvas.height = canvas.height;
+        rainCanvas.style.width = `${width}px`;
+        rainCanvas.style.height = `${height}px`;
+        if (rainContext) {
+            rainContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        }
+        raindrops = [];
+        rainCountdown = 0.35;
+        syncRainVisibility();
 
         const count = width < 640 ? 5 : width < 1200 ? 8 : 11;
         feathers = Array.from({ length: count }, () => createFeather());
@@ -132,6 +159,15 @@
             if (distance >= radius || hash < 0.78) {
                 return;
             }
+
+            // Keep the grid spacing, but make each shimmering triangle half as large.
+            const triangleScale = 0.5;
+            ax = triangleX + (ax - triangleX) * triangleScale;
+            ay = triangleY + (ay - triangleY) * triangleScale;
+            bx = triangleX + (bx - triangleX) * triangleScale;
+            by = triangleY + (by - triangleY) * triangleScale;
+            cx = triangleX + (cx - triangleX) * triangleScale;
+            cy = triangleY + (cy - triangleY) * triangleScale;
 
             const falloff = 1 - distance / radius;
             const shimmer = 0.5 + 0.5 * Math.sin(ambientTime * 2.8 + hash * 24);
@@ -252,6 +288,137 @@
         context.restore();
     }
 
+    function navbarBottom() {
+        const nav = document.querySelector('#nav-container nav');
+        const bottom = nav ? nav.getBoundingClientRect().bottom : 72;
+        return bottom > 0 ? bottom : 72;
+    }
+
+    function syncRainVisibility() {
+        rainCanvas.hidden = !rainEnabled || motionQuery.matches || !rainContext;
+    }
+
+    function createRaindrop() {
+        return {
+            x: 14 + Math.random() * Math.max(1, width - 28),
+            progress: 1,
+            duration: 2.4 + height / 700 + Math.random() * 1.4,
+            radius: 2.2 + Math.random() * 2.2,
+            drift: (Math.random() - 0.5) * 24,
+            alpha: 0.38 + Math.random() * 0.34,
+            phase: Math.random() * Math.PI * 2
+        };
+    }
+
+    function setRainEnabled(enabled) {
+        rainEnabled = !!enabled;
+        raindrops = [];
+        rainCountdown = 0.35;
+        syncRainVisibility();
+        drawRain();
+    }
+
+    // The authored bottom-to-navbar timeline runs from 1 to 0 (reverse playback).
+    // Visibly this is: navbar formation -> downward fall -> bottom impact -> downward drip.
+    function updateRain(delta) {
+        if (!rainEnabled || motionQuery.matches || !rainContext) {
+            return;
+        }
+
+        rainCountdown -= delta;
+        if (rainCountdown <= 0 && raindrops.length < 6) {
+            raindrops.push(createRaindrop());
+            rainCountdown = 0.65 + Math.random() * 0.85;
+        }
+
+        for (let index = raindrops.length - 1; index >= 0; index -= 1) {
+            const drop = raindrops[index];
+            drop.progress -= delta / drop.duration;
+            if (drop.progress <= 0) {
+                raindrops.splice(index, 1);
+            }
+        }
+    }
+
+    function rainDropPath(x, y, radius, stretch) {
+        const r = Math.max(0.1, radius);
+        rainContext.beginPath();
+        rainContext.moveTo(x, y - r * 1.7 * stretch);
+        rainContext.bezierCurveTo(x + r * 0.75, y - r * 0.55 * stretch, x + r, y + r * 0.25, x, y + r);
+        rainContext.bezierCurveTo(x - r, y + r * 0.25, x - r * 0.75, y - r * 0.55 * stretch, x, y - r * 1.7 * stretch);
+        rainContext.closePath();
+    }
+
+    function fillRainDrop(x, y, radius, stretch, alpha) {
+        rainContext.globalAlpha = alpha;
+        rainDropPath(x, y, radius, stretch);
+        rainContext.fillStyle = 'rgba(190, 225, 255, 0.72)';
+        rainContext.fill();
+        rainContext.beginPath();
+        rainContext.arc(x - radius * 0.22, y - radius * 0.1, Math.max(0.35, radius * 0.2), 0, Math.PI * 2);
+        rainContext.fillStyle = 'rgba(255, 255, 255, 0.58)';
+        rainContext.fill();
+    }
+
+    function drawRaindrop(drop) {
+        const progress = Math.max(0, Math.min(1, drop.progress));
+        const startY = navbarBottom() - 3;
+        const impactY = height - 18;
+        const x = drop.x + drop.drift * (1 - progress) + Math.sin((1 - progress) * 5 + drop.phase) * 1.5;
+
+        rainContext.save();
+        rainContext.lineCap = 'round';
+
+        if (progress > 0.82) {
+            const formation = (1 - progress) / 0.18;
+            fillRainDrop(x, startY, drop.radius * (0.3 + formation * 0.7), 1.1, drop.alpha * formation);
+        } else if (progress > 0.20) {
+            const fall = (0.82 - progress) / 0.62;
+            const y = startY + (impactY - startY) * fall * fall;
+            rainContext.globalAlpha = drop.alpha * 0.32;
+            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.55)';
+            rainContext.lineWidth = 1;
+            rainContext.beginPath();
+            rainContext.moveTo(x - drop.drift * 0.04 * fall, y - 8 - fall * 18);
+            rainContext.lineTo(x, y);
+            rainContext.stroke();
+            fillRainDrop(x, y, drop.radius, 1 + fall * 0.3, drop.alpha);
+        } else if (progress > 0.10) {
+            const impact = (0.20 - progress) / 0.10;
+            const ripple = 4 + impact * 18;
+            rainContext.globalAlpha = drop.alpha * (1 - impact);
+            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.7)';
+            rainContext.lineWidth = 1;
+            rainContext.beginPath();
+            rainContext.ellipse(x, impactY, ripple, ripple * 0.28, 0, 0, Math.PI * 2);
+            rainContext.stroke();
+            fillRainDrop(x, impactY - 2, drop.radius * (1 - impact * 0.45), 0.65, drop.alpha * (1 - impact * 0.65));
+        } else {
+            const drip = (0.10 - progress) / 0.10;
+            const y = impactY + drip * 54;
+            rainContext.globalAlpha = drop.alpha * (1 - drip * 0.7);
+            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.5)';
+            rainContext.lineWidth = Math.max(0.6, drop.radius * 0.42);
+            rainContext.beginPath();
+            rainContext.moveTo(x, impactY);
+            rainContext.lineTo(x, y);
+            rainContext.stroke();
+            fillRainDrop(x, y, drop.radius * (1 - drip * 0.4), 1.15, drop.alpha * (1 - drip * 0.7));
+        }
+
+        rainContext.restore();
+    }
+
+    function drawRain() {
+        if (!rainContext) {
+            return;
+        }
+        rainContext.clearRect(0, 0, width, height);
+        if (rainEnabled && !motionQuery.matches) {
+            raindrops.forEach(drawRaindrop);
+        }
+    }
+
     function draw() {
         if (!context) {
             return;
@@ -260,6 +427,7 @@
         context.clearRect(0, 0, width, height);
         drawAxonometricGrid();
         feathers.forEach(drawFeather);
+        drawRain();
     }
 
     function update(delta) {
@@ -277,6 +445,8 @@
             shiftRays();
             rayCountdown = 9 + Math.random() * 8;
         }
+
+        updateRain(delta);
 
         feathers.forEach((feather, index) => {
             feather.phase += delta * feather.phaseSpeed;
@@ -330,8 +500,11 @@
             rays.style.transform = '';
             rays.style.opacity = '';
             rayCountdown = 7 + Math.random() * 7;
+            raindrops = [];
+            syncRainVisibility();
             draw();
         } else {
+            syncRainVisibility();
             start();
         }
     }
@@ -381,6 +554,10 @@
         resize();
         applyMotionPreference();
 
+        window.addEventListener('portfolio:rainchange', (event) => {
+            setRainEnabled(!!(event.detail && event.detail.enabled));
+        });
+
         let resizeTimer;
         window.addEventListener('resize', () => {
             window.clearTimeout(resizeTimer);
@@ -419,6 +596,7 @@
         }
     } else {
         canvas.remove();
+        rainCanvas.remove();
         rays.remove();
         cursorGlow.remove();
     }
