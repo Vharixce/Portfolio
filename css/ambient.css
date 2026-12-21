@@ -50,15 +50,40 @@ body {
     height: 480px;
     border-radius: 50%;
     pointer-events: none;
+    transform: translate3d(-500px, -500px, 0);
+    will-change: transform;
+    mix-blend-mode: screen;
+}
+
+/* Pulse only the aura so the JavaScript-driven parent position stays independent.
+   90%-110% is a 20% peak-to-peak change over one 6s cycle. */
+#ambient-cursor-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     background: radial-gradient(circle 240px at center,
             rgba(var(--cursor-glow-rgb), 0.2) 0px,
             rgba(var(--cursor-glow-rgb), 0.075) 97px,
             rgba(var(--cursor-glow-rgb), 0.04) 145px,
             rgba(var(--cursor-glow-rgb), 0.015) 195px,
             transparent 240px);
-    transform: translate3d(-500px, -500px, 0);
-    will-change: transform;
-    mix-blend-mode: screen;
+    transform-origin: center;
+    will-change: transform, filter;
+    animation: ambient-cursor-pulse 6s ease-in-out infinite;
+}
+
+@keyframes ambient-cursor-pulse {
+    0%,
+    100% {
+        transform: scale(0.9);
+        filter: brightness(0.9);
+    }
+
+    50% {
+        transform: scale(1.1);
+        filter: brightness(1.1);
+    }
 }
 
 /* Keep navigation above page content and ambient layers. */
