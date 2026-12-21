@@ -341,10 +341,10 @@ a[class*="from-amber-600"]::after {
     left: -45%;
     width: 38%;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.20), transparent);
+    background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.24), transparent);
     filter: blur(3px);
+    opacity: 1;
     transform: rotate(18deg) translateX(-180%);
-    transition: transform 900ms ease;
 }
 
 a[class*="from-amber-600"]:hover {
@@ -359,7 +359,34 @@ a[class*="from-amber-600"]:hover {
 }
 
 a[class*="from-amber-600"]:hover::after {
-    transform: rotate(18deg) translateX(420%);
+    animation: ambient-button-reflection 900ms ease both;
+}
+
+@keyframes ambient-button-reflection {
+    0% {
+        opacity: 1;
+        transform: rotate(18deg) translateX(-180%);
+    }
+
+    25% {
+        opacity: 1;
+        transform: rotate(18deg) translateX(120%);
+    }
+
+    50% {
+        opacity: 0;
+        transform: rotate(18deg) translateX(200%);
+    }
+
+    75% {
+        opacity: 1;
+        transform: rotate(18deg) translateX(280%);
+    }
+
+    100% {
+        opacity: 1;
+        transform: rotate(18deg) translateX(420%);
+    }
 }
 
 a[class*="from-amber-600"]:focus-visible {
@@ -406,6 +433,7 @@ a[class*="from-amber-600"]:focus-visible {
 
     a[class*="from-amber-600"]::after {
         display: none;
+        animation: none !important;
     }
 
     .ambient-rays {
