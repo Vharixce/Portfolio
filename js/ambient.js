@@ -312,8 +312,8 @@
         }
         drop.bulb = document.createElement('div');
         drop.bulb.className = 'ambient-drip ambient-drip-bulb';
-        drop.bulb.style.width = `${drop.diameter}px`;
-        drop.bulb.style.height = `${drop.diameter}px`;
+        drop.bulb.style.width = `${drop.box}px`;
+        drop.bulb.style.height = `${drop.box}px`;
         drop.bulb.style.opacity = '0';
         dripsContainer.appendChild(drop.bulb);
     }
@@ -334,63 +334,79 @@
         return clamped * clamped * (3 - 2 * clamped);
     }
 
+    // Silhouette keyframes matching the reference frames, as polygons in
+    // % of the drop box. Same point count and ordering so they can morph.
+    const DRIP_SHAPES = {
+        line: [[50, 0], [65, 0], [80, 0], [92, 0], [99, 0.5], [100, 2], [50, 3], [0, 2], [1, 0.5], [8, 0], [20, 0], [35, 0]],
+        bulge: [[50, 0], [72, 1], [88, 5], [97, 12], [100, 22], [88, 32], [50, 38], [12, 32], [0, 22], [3, 12], [12, 5], [28, 1]],
+        deep: [[50, 0], [66, 3], [80, 12], [88, 26], [90, 40], [80, 54], [50, 64], [20, 54], [10, 40], [12, 26], [20, 12], [34, 3]],
+        hang: [[50, 0], [58, 5], [64, 16], [68, 32], [69, 50], [62, 72], [50, 88], [38, 72], [31, 50], [32, 32], [36, 16], [42, 5]],
+        blob: [[50, 1], [55, 3], [61, 10], [66, 22], [67, 38], [62, 56], [50, 70], [38, 56], [33, 38], [34, 22], [39, 10], [45, 3]],
+        drop: [[50, 0], [55, 6], [61, 16], [66, 30], [69, 46], [66, 64], [50, 86], [34, 64], [31, 46], [34, 30], [39, 16], [45, 6]]
+    };
+
+    function dripPolygon(from, to, t) {
+        const points = from.map((point, index) => [
+            point[0] + (to[index][0] - point[0]) * t,
+            point[1] + (to[index][1] - point[1]) * t
+        ]);
+        return `polygon(${points.map((point) => `${point[0].toFixed(1)}% ${point[1].toFixed(1)}%`).join(', ')})`;
+    }
+
     function positionDrip(drop, age, sway) {
         if (!drop.bulb) {
             return;
         }
 
         const edgeY = navbarEdgeY();
-        const half = drop.diameter / 2;
         let cx = drop.x + sway;
         let topY = edgeY;
-        let scaleX = 1;
-        let scaleY = 1;
         let opacity = 1;
+        let polygon;
 
         if (age < drop.formDuration) {
-            // Starts as a thin horizontal line that extends along the edge,
-            // then the bulge grows downward out of it. Every curve is
-            // monotonic, so there is no bounce feel.
+            // Frame 1: a thin line extends into a wide, flat bulge.
             const form = age / drop.formDuration;
-            const extend = 1 - Math.pow(1 - Math.min(1, form * 2), 2);
-            const grow = 1 - Math.pow(1 - Math.max(0, (form - 0.3) / 0.7), 2);
-            scaleX = 2.4 * extend;
-            scaleY = 0.08 + 0.42 * grow;
+            const t = 1 - Math.pow(1 - Math.min(1, form * 1.6), 2);
+            polygon = dripPolygon(DRIP_SHAPES.line, DRIP_SHAPES.bulge, t);
             opacity = Math.min(1, form * 6);
         } else if (age < drop.formDuration + drop.morphDuration) {
-            // Morphs smoothly from the horizontal bulge into a vertical drip.
+            // Frames 2-3: the bulge gets deeper, then narrows into a hang.
             const morph = smoothstep((age - drop.formDuration) / drop.morphDuration);
-            scaleX = 2.4 + (0.8 - 2.4) * morph;
-            scaleY = 0.5 + (2.0 - 0.5) * morph;
+            polygon = morph < 0.5
+                ? dripPolygon(DRIP_SHAPES.bulge, DRIP_SHAPES.deep, morph * 2)
+                : dripPolygon(DRIP_SHAPES.deep, DRIP_SHAPES.hang, (morph - 0.5) * 2);
+        } else if (age < drop.formDuration + drop.morphDuration + drop.hangDuration) {
+            // Frame 4: it pulls up into a compact drop hanging on the edge.
+            const hang = smoothstep((age - drop.formDuration - drop.morphDuration) / drop.hangDuration);
+            polygon = dripPolygon(DRIP_SHAPES.hang, DRIP_SHAPES.blob, hang);
         } else {
-            // Detaches, rounds off and falls while fading gradually to 0.
-            const fall = (age - drop.formDuration - drop.morphDuration) / drop.fallDuration;
-            const relax = smoothstep(Math.min(1, fall * 3));
+            // Frame 5: it detaches as a teardrop and falls, fading to 0.
+            const fall = (age - drop.formDuration - drop.morphDuration - drop.hangDuration) / drop.fallDuration;
             const eased = 0.5 * fall + 0.5 * fall * fall;
-            const topRadius = 38 * relax;
             cx = drop.x + drop.drift * fall + sway;
             topY = edgeY + drop.fallDistance * eased;
-            scaleX = 0.8 + (0.75 - 0.8) * relax;
-            scaleY = 2.0 + (1.3 - 2.0) * relax + fall * 0.2;
             opacity = Math.pow(1 - fall, 1.4);
-            drop.bulb.style.borderRadius =
-                `${topRadius}% ${topRadius}% 50% 50% / ${topRadius}% ${topRadius}% 70% 70%`;
+            polygon = dripPolygon(DRIP_SHAPES.blob, DRIP_SHAPES.drop, smoothstep(Math.min(1, fall * 2.5)));
         }
 
         drop.bulb.style.opacity = String(opacity);
-        drop.bulb.style.transform =
-            `translate(${cx - half}px, ${topY}px) scale(${scaleX}, ${scaleY})`;
+        drop.bulb.style.clipPath = polygon;
+        drop.bulb.style.transform = `translate(${cx - drop.box / 2}px, ${topY}px)`;
     }
 
     function createRaindrop() {
+        const diameter = (2.5 + Math.random() * 2.25) * 2.4;
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
             age: 0,
             formDuration: 0.45 + Math.random() * 0.25,
-            morphDuration: 0.3 + Math.random() * 0.2,
+            morphDuration: 0.4 + Math.random() * 0.2,
+            hangDuration: 0.25 + Math.random() * 0.15,
             fallDuration: 0.8 + Math.random() * 0.53,
             fallDistance: height * (0.35 + Math.random() * 0.3),
-            diameter: (2.5 + Math.random() * 2.25) * 2.4,
+            diameter,
+            box: diameter * 2.6,
             drift: (Math.random() - 0.5) * 30,
             phase: Math.random() * Math.PI * 2,
             bulb: null
@@ -404,9 +420,10 @@
         syncRainVisibility();
     }
 
-    // Navbar drips: a wide, flat bulge forms on the navbar's bottom edge,
-    // morphs into a vertical drip, detaches and falls while fading to
-    // opacity 0. No splash; drops never reach the bottom of the screen.
+    // Navbar drips, following the reference frames: a thin line extends
+    // into a wide flat bulge, then a deeper bulge, an elongated hang, a
+    // compact hanging drop, and finally a detached teardrop that falls
+    // while fading to opacity 0. No splash; never reaches the bottom.
     function updateRain(delta) {
         if (!rainEnabled || motionQuery.matches) {
             return;
@@ -423,7 +440,7 @@
         for (let index = raindrops.length - 1; index >= 0; index -= 1) {
             const drop = raindrops[index];
             drop.age += delta;
-            if (drop.age >= drop.formDuration + drop.morphDuration + drop.fallDuration) {
+            if (drop.age >= drop.formDuration + drop.morphDuration + drop.hangDuration + drop.fallDuration) {
                 removeDropElements(drop);
                 raindrops.splice(index, 1);
             }
@@ -431,7 +448,7 @@
     }
 
     function drawRaindrop(drop) {
-        const total = drop.formDuration + drop.morphDuration + drop.fallDuration;
+        const total = drop.formDuration + drop.morphDuration + drop.hangDuration + drop.fallDuration;
         const age = Math.max(0, Math.min(total, drop.age));
         const sway = Math.sin(age * 1.4 + drop.phase) * 1.5;
         positionDrip(drop, age, sway);
