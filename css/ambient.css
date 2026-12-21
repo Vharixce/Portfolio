@@ -306,7 +306,7 @@ nav.fixed a:hover {
 a[class*="from-amber-600"] {
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.20);
+    border: none;
     background-color: rgba(23, 23, 23, 0.38);
     background-image:
         linear-gradient(180deg,
@@ -320,9 +320,7 @@ a[class*="from-amber-600"] {
             rgba(202, 138, 4, 0.065) 100%);
     background-size: 100% 100%, 180% 100%;
     background-position: 0% 50%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.045),
-        inset 0 0 16px rgba(255, 255, 255, 0.025),
+    box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.025),
         0 8px 24px rgba(0, 0, 0, 0.26),
         0 0 18px rgba(202, 138, 4, 0.10);
     color: #f5f5f5;
@@ -330,7 +328,7 @@ a[class*="from-amber-600"] {
     -webkit-backdrop-filter: blur(12px) saturate(135%);
     backdrop-filter: blur(12px) saturate(135%);
     transition: background-position 550ms ease, background-color 300ms ease,
-        border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
+        box-shadow 300ms ease, transform 300ms ease;
 }
 
 a[class*="from-amber-600"]::after {
@@ -348,11 +346,9 @@ a[class*="from-amber-600"]::after {
 }
 
 a[class*="from-amber-600"]:hover {
-    border-color: rgba(240, 228, 199, 0.48);
     background-color: rgba(32, 30, 27, 0.44);
     background-position: 100% 50%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40),
-        inset 0 0 20px rgba(255, 255, 255, 0.04),
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.04),
         0 10px 28px rgba(0, 0, 0, 0.32),
         0 0 24px rgba(202, 138, 4, 0.18);
     color: #ffffff;
