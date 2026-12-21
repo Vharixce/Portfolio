@@ -8,7 +8,8 @@ body {
 }
 
 /* Lighter backdrop behind the navbar so the glass drips stay visible.
-   Sits above the section backgrounds, below the ambient canvas and content. */
+   JS extends it to just above the "Who Am I Exactly?" heading. One
+   continuous fade over that whole region avoids a visible band. */
 #ambient-top-backdrop {
     position: fixed;
     top: 0;
@@ -16,10 +17,10 @@ body {
     right: 0;
     height: 240px;
     z-index: 1;
+    overflow: hidden;
     pointer-events: none;
     background: linear-gradient(180deg,
         var(--top-backdrop) 0%,
-        var(--top-backdrop) 45%,
         transparent 100%);
 }
 
@@ -160,6 +161,68 @@ nav.fixed a:hover {
             transparent 63%);
     animation-duration: 30s;
     animation-delay: -9s;
+}
+
+/* Extra sunlight in the top region, using the same amber and neutral
+   colors as the existing rays. The existing Sun rays toggle controls
+   this layer together with the full-page rays. */
+.ambient-top-rays {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ambient-top-rays::before,
+.ambient-top-rays::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+.ambient-top-rays::before {
+    top: -18%;
+    left: -12%;
+    right: -12%;
+    height: 72%;
+    background: radial-gradient(ellipse 58% 62% at 50% 34%,
+            rgba(245, 245, 245, 0.16) 0%,
+            rgba(202, 138, 4, 0.09) 38%,
+            transparent 74%);
+    filter: blur(24px);
+}
+
+.ambient-top-rays::after {
+    inset: -12% -18% 0;
+    background:
+        linear-gradient(112deg,
+            transparent 32%,
+            rgba(202, 138, 4, 0.20) 43%,
+            rgba(245, 245, 245, 0.09) 49%,
+            transparent 60%),
+        linear-gradient(102deg,
+            transparent 55%,
+            rgba(245, 245, 245, 0.08) 63%,
+            rgba(202, 138, 4, 0.12) 68%,
+            transparent 79%);
+    filter: blur(10px);
+    -webkit-mask-image: linear-gradient(180deg,
+            #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 100%);
+    mask-image: linear-gradient(180deg,
+            #000 0%, rgba(0, 0, 0, 0.85) 42%, transparent 100%);
+    animation: ambient-top-rays-drift 24s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-top-rays-drift {
+    0% {
+        transform: translate3d(-2%, -1%, 0) rotate(-2deg);
+        opacity: 0.72;
+    }
+
+    100% {
+        transform: translate3d(3%, 1%, 0) rotate(3deg);
+        opacity: 1;
+    }
 }
 
 @keyframes ambient-ray-drift {
@@ -339,6 +402,7 @@ a[class*="from-amber-600"]:focus-visible {
     }
 
     .ambient-ray,
+    .ambient-top-rays::after,
     #home .max-w-2xl > p,
     #home .max-w-2xl > a {
         animation: none !important;

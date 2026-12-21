@@ -4,6 +4,7 @@
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
     const topBackdrop = document.createElement('div');
+    const topRays = document.createElement('div');
     const rays = document.createElement('div');
     const canvas = document.createElement('canvas');
     const dripsContainer = document.createElement('div');
@@ -11,6 +12,9 @@
 
     topBackdrop.id = 'ambient-top-backdrop';
     topBackdrop.setAttribute('aria-hidden', 'true');
+
+    topRays.className = 'ambient-top-rays';
+    topBackdrop.appendChild(topRays);
 
     rays.className = 'ambient-rays';
     rays.setAttribute('aria-hidden', 'true');
@@ -95,6 +99,18 @@
         };
     }
 
+    function syncTopBackdrop() {
+        const aboutHeading = document.querySelector('#about h2');
+        if (!aboutHeading) {
+            topBackdrop.style.removeProperty('height');
+            return;
+        }
+
+        // End the fade just before the first about heading: "Who Am I Exactly?".
+        const headingTop = aboutHeading.getBoundingClientRect().top + window.scrollY;
+        topBackdrop.style.height = `${Math.max(240, headingTop - 24)}px`;
+    }
+
     function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
@@ -106,6 +122,7 @@
         canvas.style.height = `${height}px`;
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
+        syncTopBackdrop();
         clearRaindrops();
         rainCountdown = 0.35;
         syncRainVisibility();
@@ -298,6 +315,7 @@
     }
 
     function syncVisualLayers() {
+        topRays.style.display = visualEnabled.rays ? '' : 'none';
         rays.style.display = visualEnabled.rays ? '' : 'none';
         cursorGlow.style.display = visualEnabled.glow ? '' : 'none';
     }
@@ -593,6 +611,11 @@
         resize();
         syncVisualLayers();
         applyMotionPreference();
+
+        window.addEventListener('load', syncTopBackdrop, { once: true });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(syncTopBackdrop);
+        }
 
         window.addEventListener('portfolio:rainchange', (event) => {
             setRainEnabled(!!(event.detail && event.detail.enabled));
