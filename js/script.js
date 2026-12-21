@@ -26,18 +26,267 @@ function publishVisualPreference(name, enabled) {
 }
 
 const topColorStorageKey = 'portfolio-top-backdrop';
-const topColorDefault = '#2e2a26';
+const topColorDefault = '#071700';
+const legacyTopColorDefault = '#2e2a26';
+let activeTopColor = topColorDefault;
+let topColorWheel = null;
+
+function normalizeHexColor(value) {
+    let hex = String(value || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(hex)) {
+        hex = hex.split('').map((part) => part + part).join('');
+    }
+    return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null;
+}
 
 function storedTopColor() {
     try {
-        return window.localStorage.getItem(topColorStorageKey) || topColorDefault;
+        const stored = normalizeHexColor(window.localStorage.getItem(topColorStorageKey));
+        return !stored || stored === legacyTopColorDefault ? topColorDefault : stored;
     } catch (_) {
         return topColorDefault;
     }
 }
 
-function applyTopColor(color) {
-    document.documentElement.style.setProperty('--top-backdrop', color);
+function persistTopColor(color) {
+    const normalized = normalizeHexColor(color);
+    if (!normalized) {
+        return;
+    }
+    try {
+        window.localStorage.setItem(topColorStorageKey, normalized);
+    } catch (_) {
+        // The color still applies when storage is unavailable.
+    }
+}
+
+function hexToRgb(hex) {
+    const normalized = normalizeHexColor(hex) || topColorDefault;
+    const value = Number.parseInt(normalized.slice(1), 16);
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+function rgbToHex(rgb) {
+    return `#${rgb.map((part) => Math.max(0, Math.min(255, Math.round(part)))
+        .toString(16).padStart(2, '0')).join('')}`;
+}
+
+// HSV helpers and the wheel interaction are adapted from the Remmin color picker.
+function hsvToRgb(h, s, v) {
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] :
+        h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+}
+
+function hsvToHex(h, s, v) {
+    return rgbToHex(hsvToRgb(h, s, v));
+}
+
+function hexToHsv(hex) {
+    const [r, g, b] = hexToRgb(hex).map((part) => part / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0;
+    if (delta) {
+        if (max === r) {
+            h = 60 * (((g - b) / delta) % 6);
+        } else if (max === g) {
+            h = 60 * ((b - r) / delta + 2);
+        } else {
+            h = 60 * ((r - g) / delta + 4);
+        }
+    }
+    return [(h + 360) % 360, max ? delta / max : 0, max];
+}
+
+function applyTopColor(color, syncWheel = true) {
+    const normalized = normalizeHexColor(color) || topColorDefault;
+    activeTopColor = normalized;
+    document.documentElement.style.setProperty('--top-backdrop', normalized);
+
+    const swatch = document.getElementById('ambient-top-color-swatch');
+    if (swatch) {
+        swatch.style.backgroundColor = normalized;
+    }
+
+    const hexInput = document.getElementById('ambient-color-hex');
+    if (hexInput) {
+        if (document.activeElement !== hexInput) {
+            hexInput.value = normalized;
+        }
+        const [red, green, blue] = hexToRgb(normalized);
+        const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+        hexInput.style.backgroundColor = normalized;
+        hexInput.style.color = luminance > 0.6 ? '#171717' : '#ffffff';
+        hexInput.style.textShadow = luminance > 0.6 ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.7)';
+    }
+
+    if (syncWheel && topColorWheel) {
+        topColorWheel.setColor(normalized);
+    }
+}
+
+function buildTopColorWheel(container, current, onPick, onDone) {
+    const canvas = container.querySelector('#ambient-color-canvas');
+    const slider = container.querySelector('#ambient-brightness');
+    if (!canvas || !slider) {
+        return null;
+    }
+    const context = canvas.getContext('2d');
+    if (!context) {
+        return null;
+    }
+
+    let [h, s, v] = hexToHsv(current);
+    const size = 176;
+    const center = size / 2;
+    const radius = 84;
+    let frame = 0;
+
+    function currentHex() {
+        return hsvToHex(h, s, v);
+    }
+
+    function paint() {
+        frame = 0;
+        const image = context.createImageData(size, size);
+        for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+                const dx = x - center;
+                const dy = y - center;
+                const distance = Math.hypot(dx, dy);
+                const index = (y * size + x) * 4;
+                if (distance > radius) {
+                    continue;
+                }
+                const hue = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+                const [red, green, blue] = hsvToRgb(hue, distance / radius, v);
+                image.data[index] = red;
+                image.data[index + 1] = green;
+                image.data[index + 2] = blue;
+                image.data[index + 3] = 255;
+            }
+        }
+        context.putImageData(image, 0, 0);
+
+        const angle = h * Math.PI / 180;
+        const markerRadius = s * radius;
+        context.beginPath();
+        context.arc(center + Math.cos(angle) * markerRadius,
+            center + Math.sin(angle) * markerRadius, 6, 0, Math.PI * 2);
+        context.lineWidth = 3;
+        context.strokeStyle = '#ffffff';
+        context.stroke();
+        context.lineWidth = 1;
+        context.strokeStyle = '#000000';
+        context.stroke();
+    }
+
+    function schedule() {
+        if (!frame) {
+            frame = window.requestAnimationFrame(paint);
+        }
+    }
+
+    function pick(event) {
+        const rect = canvas.getBoundingClientRect();
+        const dx = (event.clientX - rect.left) * (size / rect.width) - center;
+        const dy = (event.clientY - rect.top) * (size / rect.height) - center;
+        h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+        s = Math.min(1, Math.hypot(dx, dy) / radius);
+        schedule();
+        onPick(currentHex());
+    }
+
+    function setColor(color) {
+        const normalized = normalizeHexColor(color);
+        if (!normalized) {
+            return;
+        }
+        [h, s, v] = hexToHsv(normalized);
+        slider.value = String(Math.round(v * 100));
+        if (frame) {
+            window.cancelAnimationFrame(frame);
+            frame = 0;
+        }
+        paint();
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        canvas.focus({ preventScroll: true });
+        try {
+            canvas.setPointerCapture(event.pointerId);
+        } catch (_) {
+            // Pointer capture is optional; dragging still works without it.
+        }
+        pick(event);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+        if (event.buttons) {
+            pick(event);
+        }
+    });
+    canvas.addEventListener('pointerup', () => onDone(currentHex()));
+    canvas.addEventListener('pointercancel', () => onDone(currentHex()));
+    canvas.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            h = (h + (event.key === 'ArrowLeft' ? -3 : 3) + 360) % 360;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            s = Math.max(0, Math.min(1, s + (event.key === 'ArrowUp' ? 0.03 : -0.03)));
+        } else {
+            return;
+        }
+        event.preventDefault();
+        schedule();
+        onPick(currentHex());
+        onDone(currentHex());
+    });
+
+    slider.addEventListener('input', () => {
+        v = Number(slider.value) / 100;
+        schedule();
+        onPick(currentHex());
+    });
+    slider.addEventListener('change', () => onDone(currentHex()));
+
+    setColor(current);
+    return { setColor: setColor };
+}
+
+function syncTopColorPicker() {
+    const picker = document.getElementById('ambient-color-picker');
+    if (!picker) {
+        return;
+    }
+    applyTopColor(activeTopColor);
+    if (!topColorWheel) {
+        topColorWheel = buildTopColorWheel(
+            picker,
+            activeTopColor,
+            (color) => applyTopColor(color, false),
+            persistTopColor
+        );
+    }
+}
+
+function setTopColorPickerOpen(open, returnFocus = false) {
+    const picker = document.getElementById('ambient-color-picker');
+    const button = document.getElementById('ambient-top-color-button');
+    if (!picker || !button) {
+        return;
+    }
+    picker.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) {
+        syncTopColorPicker();
+    } else if (returnFocus) {
+        button.focus();
+    }
 }
 
 function updateNavLayer() {
@@ -48,6 +297,7 @@ function updateNavLayer() {
 }
 
 function closeAmbientSettings() {
+    setTopColorPickerOpen(false);
     const settings = document.getElementById('ambient-settings');
     const button = document.getElementById('ambient-menu-button');
     if (settings) {
@@ -66,29 +316,32 @@ function syncAmbientMenu() {
             toggle.checked = visualPreference(name);
         }
     });
-    const topColorInput = document.getElementById('ambient-top-color');
-    if (topColorInput) {
-        topColorInput.value = storedTopColor();
-    }
+    syncTopColorPicker();
     updateNavLayer();
 }
 
 // Delegate navigation events because layout.html is loaded asynchronously.
 document.addEventListener('input', function (event) {
-    if (!event.target || event.target.id !== 'ambient-top-color') {
+    if (!event.target || event.target.id !== 'ambient-color-hex') {
         return;
     }
-    applyTopColor(event.target.value);
+    const color = normalizeHexColor(event.target.value);
+    if (color) {
+        applyTopColor(color);
+    }
 });
 
 document.addEventListener('change', function (event) {
-    if (!event.target || event.target.id !== 'ambient-top-color') {
+    if (!event.target || event.target.id !== 'ambient-color-hex') {
         return;
     }
-    try {
-        window.localStorage.setItem(topColorStorageKey, event.target.value);
-    } catch (_) {
-        // The color still applies when storage is unavailable.
+    const color = normalizeHexColor(event.target.value);
+    if (color) {
+        applyTopColor(color);
+        event.target.value = color;
+        persistTopColor(color);
+    } else {
+        event.target.value = activeTopColor;
     }
 });
 
@@ -98,6 +351,20 @@ document.addEventListener('click', function (event) {
     }
 
     const settings = document.getElementById('ambient-settings');
+    const topColorControl = event.target.closest(
+        '#ambient-top-color-button, label[for="ambient-top-color-button"]'
+    );
+    if (topColorControl) {
+        event.preventDefault();
+        const picker = document.getElementById('ambient-color-picker');
+        setTopColorPickerOpen(picker ? picker.hidden : false);
+        return;
+    }
+
+    if (!event.target.closest('#ambient-color-picker')) {
+        setTopColorPickerOpen(false);
+    }
+
     const ambientButton = event.target.closest('#ambient-menu-button');
     if (ambientButton) {
         event.preventDefault();
@@ -189,7 +456,13 @@ document.addEventListener('change', function (event) {
 });
 
 document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
+    if (event.key !== 'Escape') {
+        return;
+    }
+    const picker = document.getElementById('ambient-color-picker');
+    if (picker && !picker.hidden) {
+        setTopColorPickerOpen(false, true);
+    } else {
         closeAmbientSettings();
     }
 });
@@ -199,8 +472,8 @@ if (navContainer && typeof MutationObserver !== 'undefined') {
     const menuObserver = new MutationObserver(syncAmbientMenu);
     menuObserver.observe(navContainer, { childList: true, subtree: true });
 }
-syncAmbientMenu();
 applyTopColor(storedTopColor());
+syncAmbientMenu();
 Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
 
 if (window.tailwind) {

@@ -93,10 +93,26 @@
         <span class="ambient-toggle-track" aria-hidden="true"><span></span></span>
       </span>
     </label>
-    <label class="ambient-toggle-row" for="ambient-top-color">
+    <label class="ambient-toggle-row" for="ambient-top-color-button">
       <span>Top background</span>
-      <input id="ambient-top-color" class="ambient-color-input" type="color" value="#2e2a26">
+      <button id="ambient-top-color-button" class="ambient-color-button" type="button"
+        aria-label="Choose top background color" aria-expanded="false" aria-controls="ambient-color-picker">
+        <span id="ambient-top-color-swatch" class="ambient-color-swatch" aria-hidden="true"></span>
+      </button>
     </label>
+    <div id="ambient-color-picker" class="ambient-color-picker" hidden>
+      <div class="ambient-color-picker-title">Color wheel</div>
+      <div class="ambient-color-wheel">
+        <canvas id="ambient-color-canvas" width="176" height="176" tabindex="0"
+          aria-label="Color wheel. Drag to choose hue and saturation; arrow keys also work.">
+          Your browser does not support the color wheel.
+        </canvas>
+        <label class="ambient-brightness-label" for="ambient-brightness">Brightness</label>
+        <input id="ambient-brightness" class="ambient-brightness" type="range" min="0" max="100" value="9">
+        <input id="ambient-color-hex" class="ambient-color-hex" type="text" value="#071700"
+          maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex color">
+      </div>
+    </div>
   </div>
   <div id="mobile-menu" class="hidden md:hidden bg-dark w-full">
     <ul class="flex flex-col items-center py-4">

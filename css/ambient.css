@@ -4,7 +4,7 @@ body {
 }
 
 :root {
-    --top-backdrop: #2e2a26;
+    --top-backdrop: #071700;
 }
 
 /* Lighter backdrop behind the navbar so the glass drips stay visible.
@@ -500,7 +500,11 @@ body.ambient-nav-open #nav-container {
     left: 16px;
     z-index: 20;
     width: min(280px, calc(100vw - 32px));
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
     padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
     background: linear-gradient(135deg, rgba(20, 20, 20, 0.82), rgba(5, 5, 5, 0.64));
@@ -538,29 +542,112 @@ body.ambient-nav-open #nav-container {
     margin-top: 12px;
 }
 
-.ambient-color-input {
+.ambient-color-button {
     flex: none;
-    width: 38px;
-    height: 24px;
-    padding: 2px;
+    width: 42px;
+    height: 26px;
+    padding: 3px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 6px;
-    background: none;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ambient-color-button:hover,
+.ambient-color-button[aria-expanded="true"] {
+    border-color: rgba(251, 191, 36, 0.65);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.18);
+}
+
+.ambient-color-button:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 3px;
+}
+
+.ambient-color-swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    background: #071700;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.ambient-color-picker {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.96), rgba(5, 5, 5, 0.92));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 30px rgba(0, 0, 0, 0.34);
+    animation: ambient-settings-in 160ms ease-out;
+}
+
+.ambient-color-picker[hidden] {
+    display: none !important;
+}
+
+.ambient-color-picker-title {
+    margin-bottom: 10px;
+    color: #a3a3a3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ambient-color-wheel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.ambient-color-wheel canvas {
+    width: 176px;
+    height: 176px;
+    max-width: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.ambient-color-wheel canvas:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 4px;
+}
+
+.ambient-brightness-label {
+    color: #a3a3a3;
+    font-size: 11px;
+}
+
+.ambient-brightness {
+    width: 176px;
+    max-width: 100%;
+    accent-color: #ca8a04;
     cursor: pointer;
 }
 
-.ambient-color-input::-webkit-color-swatch-wrapper {
-    padding: 0;
+.ambient-color-hex {
+    width: 96px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: #071700;
+    color: #ffffff;
+    font: 12px/1.4 monospace;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    text-transform: lowercase;
 }
 
-.ambient-color-input::-webkit-color-swatch {
-    border: none;
-    border-radius: 4px;
-}
-
-.ambient-color-input::-moz-color-swatch {
-    border: none;
-    border-radius: 4px;
+.ambient-color-hex:focus {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
 }
 
 .ambient-toggle-control {
@@ -658,11 +745,13 @@ body.ambient-nav-open #nav-container {
         display: none !important;
     }
 
-    .ambient-settings {
+    .ambient-settings,
+    .ambient-color-picker {
         animation: none;
     }
 
     .ambient-menu-button,
+    .ambient-color-button,
     .ambient-toggle-track,
     .ambient-toggle-track > span {
         transition: none;
