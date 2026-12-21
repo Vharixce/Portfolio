@@ -3,6 +3,10 @@
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
+    // CSS pixels: 1cm = 96 / 2.54px, so this is approximately 0.5cm.
+    const navbarDropSpread = 0.5 * 96 / 2.54;
+    const navbarHoverMargin = navbarDropSpread;
+    const navbarDropCooldown = 1;
     const ambientScriptElement = document.currentScript || document.querySelector('script[data-ambient]');
     const featherSvgUrl = ambientScriptElement && ambientScriptElement.src
         ? new URL('../images/feather.svg', ambientScriptElement.src).href
@@ -332,8 +336,10 @@
         }
 
         const rect = nav.getBoundingClientRect();
-        const hovered = event.clientX >= rect.left && event.clientX <= rect.right &&
-            event.clientY >= rect.top && event.clientY <= rect.bottom;
+        const hovered = event.clientX >= rect.left - navbarHoverMargin &&
+            event.clientX <= rect.right + navbarHoverMargin &&
+            event.clientY >= rect.top - navbarHoverMargin &&
+            event.clientY <= rect.bottom + navbarHoverMargin;
 
         if (hovered && !navbarHovered) {
             rainCountdown = 0;
@@ -437,9 +443,10 @@
         drop.el.style.transform = `translate(${cx - boxW / 2}px, ${edgeY + offsetY}px)`;
     }
 
-    function createRaindrop(x) {
+    function createRaindrop(x, fromNavbar = false) {
         return {
             x: typeof x === 'number' ? x : 20 + Math.random() * Math.max(1, width - 40),
+            fromNavbar,
             age: 0,
             growDuration: 0.6 + Math.random() * 0.3,
             neckDuration: 0.6 + Math.random() * 0.3,
@@ -450,6 +457,25 @@
             phase: Math.random() * Math.PI * 2,
             el: null
         };
+    }
+
+    function createNavbarRaindrop() {
+        const recentDrops = raindrops.filter((drop) => (
+            drop.fromNavbar && drop.age < navbarDropCooldown
+        ));
+
+        // The element width is size * 4; keep that whole zone clear for 1s.
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+            const offset = (Math.random() * 2 - 1) * navbarDropSpread;
+            const x = Math.max(0, Math.min(width, navbarPointerX + offset));
+            const overlaps = recentDrops.some((drop) => (
+                Math.abs(x - drop.x) < drop.size * 4
+            ));
+            if (!overlaps) {
+                return createRaindrop(x, true);
+            }
+        }
+        return null;
     }
 
     function setRainEnabled(enabled) {
@@ -471,12 +497,16 @@
 
         rainCountdown -= delta;
         if (rainCountdown <= 0 && raindrops.length < 6) {
-            const drop = createRaindrop(navbarHovered ? navbarPointerX : undefined);
-            attachDropElements(drop);
-            raindrops.push(drop);
-            rainCountdown = navbarHovered
-                ? 0.8 + Math.random() * 0.45
-                : 0.65 + Math.random() * 0.85;
+            const drop = navbarHovered ? createNavbarRaindrop() : createRaindrop();
+            if (drop) {
+                attachDropElements(drop);
+                raindrops.push(drop);
+                rainCountdown = navbarHovered
+                    ? 0.8 + Math.random() * 0.45
+                    : 0.65 + Math.random() * 0.85;
+            } else {
+                rainCountdown = 0.1;
+            }
         }
 
         for (let index = raindrops.length - 1; index >= 0; index -= 1) {
