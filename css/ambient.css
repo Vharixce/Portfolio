@@ -390,7 +390,7 @@ a[class*="from-amber-600"]:hover::after {
     }
 
     25% {
-        opacity: 1;
+        opacity: 0.4;
         transform: rotate(18deg) translateX(160%);
     }
 
@@ -400,7 +400,7 @@ a[class*="from-amber-600"]:hover::after {
     }
 
     75% {
-        opacity: 1;
+        opacity: 0.3;
         transform: rotate(18deg) translateX(260%);
     }
 
