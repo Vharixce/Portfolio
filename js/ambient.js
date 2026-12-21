@@ -472,8 +472,8 @@
     function update(delta) {
         pointerX += (pointerTargetX - pointerX) * 0.025;
         pointerY += (pointerTargetY - pointerY) * 0.025;
-        cursorX += (cursorTargetX - cursorX) * 0.18;
-        cursorY += (cursorTargetY - cursorY) * 0.18;
+        cursorX += (cursorTargetX - cursorX) * 0.6;
+        cursorY += (cursorTargetY - cursorY) * 0.6;
         cursorGlow.style.transform = `translate3d(${cursorX - 180}px, ${cursorY - 180}px, 0)`;
 
         ambientTime += delta;
