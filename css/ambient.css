@@ -301,58 +301,68 @@ nav.fixed a:hover {
     }
 }
 
-/* Warm metallic buttons with a restrained specular sheen. */
+/* Translucent glass buttons with a soft specular sheen and warm edge light. */
 a[class*="from-amber-600"] {
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(251, 191, 36, 0.38);
-    background: linear-gradient(110deg,
-            #78350f 0%,
-            #b45309 25%,
-            #f59e0b 48%,
-            #fbbf24 60%,
-            #b45309 82%,
-            #78350f 100%);
-    background-size: 220% 100%;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background-color: rgba(23, 23, 23, 0.38);
+    background-image:
+        linear-gradient(180deg,
+            rgba(255, 255, 255, 0.11) 0%,
+            rgba(255, 255, 255, 0.035) 46%,
+            rgba(255, 255, 255, 0) 100%),
+        linear-gradient(115deg,
+            rgba(255, 255, 255, 0.13) 0%,
+            rgba(255, 255, 255, 0.045) 38%,
+            rgba(255, 255, 255, 0.015) 66%,
+            rgba(202, 138, 4, 0.065) 100%);
+    background-size: 100% 100%, 180% 100%;
     background-position: 0% 50%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        inset 0 -1px 0 rgba(120, 53, 15, 0.35),
-        0 8px 24px rgba(245, 158, 11, 0.14);
-    color: #fff7ed;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    transition: background-position 550ms ease, border-color 300ms ease,
-        box-shadow 300ms ease, transform 300ms ease, filter 300ms ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.045),
+        inset 0 0 16px rgba(255, 255, 255, 0.025),
+        0 8px 24px rgba(0, 0, 0, 0.26),
+        0 0 18px rgba(202, 138, 4, 0.10);
+    color: #f5f5f5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    transition: background-position 550ms ease, background-color 300ms ease,
+        border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
 }
 
 a[class*="from-amber-600"]::after {
     content: "";
     position: absolute;
-    top: -60%;
-    bottom: -60%;
-    left: -35%;
-    width: 28%;
+    top: -70%;
+    bottom: -70%;
+    left: -45%;
+    width: 38%;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.20), transparent);
+    filter: blur(3px);
     transform: rotate(18deg) translateX(-180%);
-    transition: transform 750ms ease;
+    transition: transform 900ms ease;
 }
 
 a[class*="from-amber-600"]:hover {
-    border-color: rgba(253, 230, 138, 0.72);
+    border-color: rgba(240, 228, 199, 0.48);
+    background-color: rgba(32, 30, 27, 0.44);
     background-position: 100% 50%;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
-        0 0 26px rgba(245, 158, 11, 0.28),
-        0 12px 30px rgba(0, 0, 0, 0.32);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40),
+        inset 0 0 20px rgba(255, 255, 255, 0.04),
+        0 10px 28px rgba(0, 0, 0, 0.32),
+        0 0 24px rgba(202, 138, 4, 0.18);
     color: #ffffff;
-    filter: brightness(1.06);
 }
 
 a[class*="from-amber-600"]:hover::after {
-    transform: rotate(18deg) translateX(520%);
+    transform: rotate(18deg) translateX(420%);
 }
 
 a[class*="from-amber-600"]:focus-visible {
-    outline: 2px solid #fbbf24;
+    outline: 2px solid #ead9ae;
     outline-offset: 3px;
 }
 
