@@ -28,7 +28,11 @@ function publishVisualPreference(name, enabled) {
 const topColorStorageKey = 'portfolio-top-backdrop';
 const topColorDefault = '#171300';
 const legacyTopColorDefaults = ['#2e2a26', '#071700'];
+const glowColorStorageKey = 'portfolio-cursor-glow-color';
+const glowColorDefault = '#ca8a04';
 let activeTopColor = topColorDefault;
+let activeGlowColor = glowColorDefault;
+let activeColorTarget = 'top';
 let topColorWheel = null;
 
 function normalizeHexColor(value) {
@@ -48,6 +52,14 @@ function storedTopColor() {
     }
 }
 
+function storedGlowColor() {
+    try {
+        return normalizeHexColor(window.localStorage.getItem(glowColorStorageKey)) || glowColorDefault;
+    } catch (_) {
+        return glowColorDefault;
+    }
+}
+
 function persistTopColor(color) {
     const normalized = normalizeHexColor(color);
     if (!normalized) {
@@ -55,6 +67,18 @@ function persistTopColor(color) {
     }
     try {
         window.localStorage.setItem(topColorStorageKey, normalized);
+    } catch (_) {
+        // The color still applies when storage is unavailable.
+    }
+}
+
+function persistGlowColor(color) {
+    const normalized = normalizeHexColor(color);
+    if (!normalized) {
+        return;
+    }
+    try {
+        window.localStorage.setItem(glowColorStorageKey, normalized);
     } catch (_) {
         // The color still applies when storage is unavailable.
     }
@@ -103,7 +127,7 @@ function hexToHsv(hex) {
     return [(h + 360) % 360, max ? delta / max : 0, max];
 }
 
-function applyTopColor(color, syncWheel = true) {
+function applyTopColor(color) {
     const normalized = normalizeHexColor(color) || topColorDefault;
     activeTopColor = normalized;
     document.documentElement.style.setProperty('--top-backdrop', normalized);
@@ -111,6 +135,25 @@ function applyTopColor(color, syncWheel = true) {
     const swatch = document.getElementById('ambient-top-color-swatch');
     if (swatch) {
         swatch.style.backgroundColor = normalized;
+    }
+}
+
+function applyGlowColor(color) {
+    const normalized = normalizeHexColor(color) || glowColorDefault;
+    activeGlowColor = normalized;
+    const [red, green, blue] = hexToRgb(normalized);
+    document.documentElement.style.setProperty('--cursor-glow-rgb', `${red}, ${green}, ${blue}`);
+
+    const swatch = document.getElementById('ambient-glow-color-swatch');
+    if (swatch) {
+        swatch.style.backgroundColor = normalized;
+    }
+}
+
+function updateColorPicker(color, syncWheel = true) {
+    const normalized = normalizeHexColor(color);
+    if (!normalized) {
+        return;
     }
 
     const hexInput = document.getElementById('ambient-color-hex');
@@ -127,6 +170,25 @@ function applyTopColor(color, syncWheel = true) {
 
     if (syncWheel && topColorWheel) {
         topColorWheel.setColor(normalized);
+    }
+}
+
+function applyActiveColor(color, syncWheel = true) {
+    const fallback = activeColorTarget === 'glow' ? glowColorDefault : topColorDefault;
+    const normalized = normalizeHexColor(color) || fallback;
+    if (activeColorTarget === 'glow') {
+        applyGlowColor(normalized);
+    } else {
+        applyTopColor(normalized);
+    }
+    updateColorPicker(normalized, syncWheel);
+}
+
+function persistActiveColor(color) {
+    if (activeColorTarget === 'glow') {
+        persistGlowColor(color);
+    } else {
+        persistTopColor(color);
     }
 }
 
@@ -258,35 +320,71 @@ function buildTopColorWheel(container, current, onPick, onDone) {
     return { setColor: setColor };
 }
 
+function syncColorPickerTarget() {
+    const picker = document.getElementById('ambient-color-picker');
+    if (!picker) {
+        return;
+    }
+    const isGlow = activeColorTarget === 'glow';
+    const title = document.getElementById('ambient-color-picker-title');
+    const titleText = isGlow ? 'Cursor glow color' : 'Top background color';
+    if (title && title.textContent !== titleText) {
+        title.textContent = titleText;
+    }
+
+    const open = !picker.hidden;
+    const topButton = document.getElementById('ambient-top-color-button');
+    const glowButton = document.getElementById('ambient-glow-color-button');
+    if (topButton) {
+        topButton.setAttribute('aria-expanded', String(open && !isGlow));
+    }
+    if (glowButton) {
+        glowButton.setAttribute('aria-expanded', String(open && isGlow));
+    }
+}
+
 function syncTopColorPicker() {
     const picker = document.getElementById('ambient-color-picker');
     if (!picker) {
         return;
     }
-    applyTopColor(activeTopColor);
+    const color = activeColorTarget === 'glow' ? activeGlowColor : activeTopColor;
+    syncColorPickerTarget();
+    applyActiveColor(color);
     if (!topColorWheel) {
         topColorWheel = buildTopColorWheel(
             picker,
-            activeTopColor,
-            (color) => applyTopColor(color, false),
-            persistTopColor
+            color,
+            (pickedColor) => applyActiveColor(pickedColor, false),
+            persistActiveColor
         );
     }
 }
 
 function setTopColorPickerOpen(open, returnFocus = false) {
     const picker = document.getElementById('ambient-color-picker');
-    const button = document.getElementById('ambient-top-color-button');
-    if (!picker || !button) {
+    if (!picker) {
         return;
     }
     picker.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
+    syncColorPickerTarget();
     if (open) {
         syncTopColorPicker();
     } else if (returnFocus) {
-        button.focus();
+        const buttonId = activeColorTarget === 'glow' ? 'ambient-glow-color-button' : 'ambient-top-color-button';
+        const button = document.getElementById(buttonId);
+        if (button) {
+            button.focus();
+        }
     }
+}
+
+function selectColorTarget(target) {
+    const nextTarget = target === 'glow' ? 'glow' : 'top';
+    const targetChanged = activeColorTarget !== nextTarget;
+    const picker = document.getElementById('ambient-color-picker');
+    activeColorTarget = nextTarget;
+    setTopColorPickerOpen(picker ? (picker.hidden || targetChanged) : false);
 }
 
 function updateNavLayer() {
@@ -316,6 +414,8 @@ function syncAmbientMenu() {
             toggle.checked = visualPreference(name);
         }
     });
+    applyTopColor(activeTopColor);
+    applyGlowColor(activeGlowColor);
     syncTopColorPicker();
     updateNavLayer();
 }
@@ -327,7 +427,7 @@ document.addEventListener('input', function (event) {
     }
     const color = normalizeHexColor(event.target.value);
     if (color) {
-        applyTopColor(color);
+        applyActiveColor(color);
     }
 });
 
@@ -337,11 +437,11 @@ document.addEventListener('change', function (event) {
     }
     const color = normalizeHexColor(event.target.value);
     if (color) {
-        applyTopColor(color);
+        applyActiveColor(color);
         event.target.value = color;
-        persistTopColor(color);
+        persistActiveColor(color);
     } else {
-        event.target.value = activeTopColor;
+        event.target.value = activeColorTarget === 'glow' ? activeGlowColor : activeTopColor;
     }
 });
 
@@ -354,10 +454,12 @@ document.addEventListener('click', function (event) {
     const topColorControl = event.target.closest(
         '#ambient-top-color-button, label[for="ambient-top-color-button"]'
     );
-    if (topColorControl) {
+    const glowColorControl = event.target.closest(
+        '#ambient-glow-color-button, label[for="ambient-glow-color-button"]'
+    );
+    if (topColorControl || glowColorControl) {
         event.preventDefault();
-        const picker = document.getElementById('ambient-color-picker');
-        setTopColorPickerOpen(picker ? picker.hidden : false);
+        selectColorTarget(glowColorControl ? 'glow' : 'top');
         return;
     }
 
@@ -473,6 +575,7 @@ if (navContainer && typeof MutationObserver !== 'undefined') {
     menuObserver.observe(navContainer, { childList: true, subtree: true });
 }
 applyTopColor(storedTopColor());
+applyGlowColor(storedGlowColor());
 syncAmbientMenu();
 Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
 

@@ -93,6 +93,13 @@
         <span class="ambient-toggle-track" aria-hidden="true"><span></span></span>
       </span>
     </label>
+    <label class="ambient-toggle-row" for="ambient-glow-color-button">
+      <span>Cursor glow color</span>
+      <button id="ambient-glow-color-button" class="ambient-color-button" type="button"
+        aria-label="Choose cursor glow color" aria-expanded="false" aria-controls="ambient-color-picker">
+        <span id="ambient-glow-color-swatch" class="ambient-color-swatch" aria-hidden="true"></span>
+      </button>
+    </label>
     <label class="ambient-toggle-row" for="ambient-top-color-button">
       <span>Top background</span>
       <button id="ambient-top-color-button" class="ambient-color-button" type="button"
@@ -101,7 +108,7 @@
       </button>
     </label>
     <div id="ambient-color-picker" class="ambient-color-picker" hidden>
-      <div class="ambient-color-picker-title">Color wheel</div>
+      <div id="ambient-color-picker-title" class="ambient-color-picker-title">Top background color</div>
       <div class="ambient-color-wheel">
         <canvas id="ambient-color-canvas" width="176" height="176" tabindex="0"
           aria-label="Color wheel. Drag to choose hue and saturation; arrow keys also work.">
