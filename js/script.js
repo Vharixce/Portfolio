@@ -1,18 +1,28 @@
 const portfolioScriptUrl = document.currentScript ? document.currentScript.src : '';
 const portfolioMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-const rainStorageKey = 'portfolio-reverse-rain';
+const visualPreferences = {
+    rain: { toggleId: 'ambient-rain-toggle', storageKey: 'portfolio-reverse-rain' },
+    feathers: { toggleId: 'ambient-feathers-toggle', storageKey: 'portfolio-visual-feathers' },
+    grid: { toggleId: 'ambient-grid-toggle', storageKey: 'portfolio-visual-grid' },
+    rays: { toggleId: 'ambient-rays-toggle', storageKey: 'portfolio-visual-rays' },
+    glow: { toggleId: 'ambient-glow-toggle', storageKey: 'portfolio-visual-glow' }
+};
 
-function rainPreference() {
+function visualPreference(name) {
     try {
-        return window.localStorage.getItem(rainStorageKey) !== 'false';
+        return window.localStorage.getItem(visualPreferences[name].storageKey) !== 'false';
     } catch (_) {
         return true;
     }
 }
 
-function publishRainPreference(enabled) {
-    document.documentElement.classList.toggle('ambient-rain-enabled', enabled);
-    window.dispatchEvent(new CustomEvent('portfolio:rainchange', { detail: { enabled } }));
+function publishVisualPreference(name, enabled) {
+    if (name === 'rain') {
+        document.documentElement.classList.toggle('ambient-rain-enabled', enabled);
+        window.dispatchEvent(new CustomEvent('portfolio:rainchange', { detail: { enabled } }));
+        return;
+    }
+    window.dispatchEvent(new CustomEvent('portfolio:visualchange', { detail: { name, enabled } }));
 }
 
 function updateNavLayer() {
@@ -35,10 +45,12 @@ function closeAmbientSettings() {
 }
 
 function syncAmbientMenu() {
-    const toggle = document.getElementById('ambient-rain-toggle');
-    if (toggle) {
-        toggle.checked = rainPreference();
-    }
+    Object.keys(visualPreferences).forEach((name) => {
+        const toggle = document.getElementById(visualPreferences[name].toggleId);
+        if (toggle) {
+            toggle.checked = visualPreference(name);
+        }
+    });
     updateNavLayer();
 }
 
@@ -119,17 +131,24 @@ document.addEventListener('click', function (event) {
 });
 
 document.addEventListener('change', function (event) {
-    if (!event.target || event.target.id !== 'ambient-rain-toggle') {
+    if (!event.target) {
+        return;
+    }
+
+    const name = Object.keys(visualPreferences).find(
+        (key) => visualPreferences[key].toggleId === event.target.id
+    );
+    if (!name) {
         return;
     }
 
     const enabled = !!event.target.checked;
     try {
-        window.localStorage.setItem(rainStorageKey, String(enabled));
+        window.localStorage.setItem(visualPreferences[name].storageKey, String(enabled));
     } catch (_) {
         // The visual still works when storage is unavailable.
     }
-    publishRainPreference(enabled);
+    publishVisualPreference(name, enabled);
 });
 
 document.addEventListener('keydown', function (event) {
@@ -144,7 +163,7 @@ if (navContainer && typeof MutationObserver !== 'undefined') {
     menuObserver.observe(navContainer, { childList: true, subtree: true });
 }
 syncAmbientMenu();
-publishRainPreference(rainPreference());
+Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
 
 if (window.tailwind) {
     window.tailwind.config = {

@@ -55,6 +55,22 @@
         // Storage can be unavailable in private browsing; the visual still works.
     }
 
+    const visualStorageKeys = {
+        feathers: 'portfolio-visual-feathers',
+        grid: 'portfolio-visual-grid',
+        rays: 'portfolio-visual-rays',
+        glow: 'portfolio-visual-glow'
+    };
+    const visualEnabled = { feathers: true, grid: true, rays: true, glow: true };
+
+    try {
+        Object.keys(visualStorageKeys).forEach((name) => {
+            visualEnabled[name] = window.localStorage.getItem(visualStorageKeys[name]) !== 'false';
+        });
+    } catch (_) {
+        // Storage can be unavailable in private browsing; the visuals still work.
+    }
+
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
 
@@ -117,13 +133,13 @@
     }
 
     function drawAxonometricGrid() {
-        if (!pointerActive || motionQuery.matches) {
+        if (!visualEnabled.grid || !pointerActive || motionQuery.matches) {
             return;
         }
 
         const radius = Math.min(230, Math.max(150, width * 0.16));
-        // Zoom out the complete grid so its cells and triangles stay the same size.
-        const size = width < 640 ? 15 : 19;
+        // Cell size in pixels; the triangles scale with the cells.
+        const size = width < 640 ? 20 : 26;
         const rowHeight = size * Math.sqrt(3) / 2;
         const centerX = cursorTargetX;
         const centerY = cursorTargetY;
@@ -290,6 +306,11 @@
         rainCanvas.hidden = !rainEnabled || motionQuery.matches || !rainContext;
     }
 
+    function syncVisualLayers() {
+        rays.style.display = visualEnabled.rays ? '' : 'none';
+        cursorGlow.style.display = visualEnabled.glow ? '' : 'none';
+    }
+
     function createRaindrop() {
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
@@ -439,7 +460,9 @@
 
         context.clearRect(0, 0, width, height);
         drawAxonometricGrid();
-        feathers.forEach(drawFeather);
+        if (visualEnabled.feathers) {
+            feathers.forEach(drawFeather);
+        }
         drawRain();
     }
 
@@ -565,10 +588,21 @@
 
     if (context) {
         resize();
+        syncVisualLayers();
         applyMotionPreference();
 
         window.addEventListener('portfolio:rainchange', (event) => {
             setRainEnabled(!!(event.detail && event.detail.enabled));
+        });
+
+        window.addEventListener('portfolio:visualchange', (event) => {
+            const detail = event.detail || {};
+            if (!(detail.name in visualEnabled)) {
+                return;
+            }
+            visualEnabled[detail.name] = !!detail.enabled;
+            syncVisualLayers();
+            draw();
         });
 
         let resizeTimer;

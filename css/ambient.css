@@ -377,22 +377,16 @@ body.ambient-nav-open #nav-container {
     width: 34px;
     height: 34px;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    background: none;
     color: rgba(245, 245, 245, 0.84);
     cursor: pointer;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+    transition: color 200ms ease;
 }
 
 .ambient-menu-button:hover,
 .ambient-menu-button[aria-expanded="true"] {
-    border-color: rgba(251, 191, 36, 0.58);
-    background: rgba(202, 138, 4, 0.14);
     color: #fbbf24;
-    box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
 }
 
 .ambient-menu-button:focus-visible {
@@ -438,6 +432,10 @@ body.ambient-nav-open #nav-container {
     gap: 16px;
     cursor: pointer;
     font-size: 14px;
+}
+
+.ambient-toggle-row + .ambient-toggle-row {
+    margin-top: 12px;
 }
 
 .ambient-toggle-control {
