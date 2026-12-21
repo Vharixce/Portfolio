@@ -394,13 +394,14 @@ a[class*="from-amber-600"]:hover::after {
         transform: rotate(22deg) translateX(160%);
     }
 
-    60% {
+    60%,
+    76% {
         opacity: 0;
         transform: rotate(22deg) translateX(200%);
     }
 
-    80% {
-        opacity: 0.2;
+    88% {
+        opacity: 0.1;
         transform: rotate(22deg) translateX(260%);
     }
 
