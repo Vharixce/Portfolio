@@ -3,9 +3,10 @@
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
-    // CSS pixels: 1cm = 96 / 2.54px, so this is approximately 0.5cm.
+    // CSS pixels: 1cm = 96 / 2.54px.
     const navbarDropSpread = 0.5 * 96 / 2.54;
     const navbarHoverMargin = navbarDropSpread;
+    const navbarHoverBottomMargin = 5 * 96 / 2.54;
     const navbarDropCooldown = 1.25;
     const ambientScriptElement = document.currentScript || document.querySelector('script[data-ambient]');
     const featherSvgUrl = ambientScriptElement && ambientScriptElement.src
@@ -380,7 +381,7 @@
         const hovered = event.clientX >= rect.left - navbarHoverMargin &&
             event.clientX <= rect.right + navbarHoverMargin &&
             event.clientY >= rect.top - navbarHoverMargin &&
-            event.clientY <= rect.bottom + navbarHoverMargin;
+            event.clientY <= rect.bottom + navbarHoverBottomMargin;
 
         if (hovered && !navbarHovered) {
             rainCountdown = 0;
