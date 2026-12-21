@@ -383,7 +383,7 @@ a[class*="from-amber-600"]:hover::after {
     animation: ambient-button-reflection 870ms ease both;
 }
 
-/* Offsets are 0, 225, 450, 570, 720 and 870ms; the last two segments run at 1.5x the original speed. */
+/* One left-to-right sweep with the existing 225ms opening and a single end fade. */
 @keyframes ambient-button-reflection {
     0% {
         opacity: 0;
@@ -395,15 +395,9 @@ a[class*="from-amber-600"]:hover::after {
         transform: rotate(22deg) translateX(160%);
     }
 
-    51.724138%,
-    65.517241% {
-        opacity: 0;
-        transform: rotate(22deg) translateX(200%);
-    }
-
-    82.758621% {
-        opacity: 0.1;
-        transform: rotate(22deg) translateX(260%);
+    80% {
+        opacity: 0.4;
+        transform: rotate(22deg) translateX(420%);
     }
 
     100% {
