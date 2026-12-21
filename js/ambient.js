@@ -348,15 +348,18 @@
         let opacity = 1;
 
         if (age < drop.formDuration) {
-            // Starts as a wide, flat bulge along the navbar's bottom edge.
-            const form = smoothstep(age / drop.formDuration);
-            scaleX = 1.7 * form;
-            scaleY = 0.5 * form;
+            // Starts as a thin horizontal line that extends along the edge,
+            // then the bulge grows downward out of it. Every curve is
+            // monotonic, so there is no bounce feel.
+            const form = age / drop.formDuration;
+            scaleX = 1.7 * smoothstep(Math.min(1, form * 2.2));
+            scaleY = 0.08 + 0.47 * smoothstep(Math.max(0, (form - 0.35) / 0.65));
+            opacity = smoothstep(Math.min(1, form * 5));
         } else if (age < drop.formDuration + drop.morphDuration) {
             // Morphs smoothly from the horizontal bulge into a vertical drip.
             const morph = smoothstep((age - drop.formDuration) / drop.morphDuration);
             scaleX = 1.7 + (0.85 - 1.7) * morph;
-            scaleY = 0.5 + (2.3 - 0.5) * morph;
+            scaleY = 0.55 + (2.3 - 0.55) * morph;
         } else {
             // Detaches, rounds off and falls while fading gradually to 0.
             const fall = (age - drop.formDuration - drop.morphDuration) / drop.fallDuration;
