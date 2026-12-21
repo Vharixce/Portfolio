@@ -83,7 +83,10 @@ body > section span[class*="bg-neutral-700"] {
 
 nav.fixed {
     background-color: rgba(23, 23, 23, 0.30);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+    /* No shadow: it would fall on the drips below the navbar and make
+       them look darker than the navbar itself. "none" also overrides
+       the Tailwind shadow-md class present on the nav element. */
+    box-shadow: none;
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
 }
