@@ -293,11 +293,13 @@
     function createRaindrop() {
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
-            progress: 1,
-            duration: 2.4 + height / 700 + Math.random() * 1.4,
-            radius: 2.2 + Math.random() * 2.2,
-            drift: (Math.random() - 0.5) * 24,
-            alpha: 0.38 + Math.random() * 0.34,
+            age: 0,
+            rippleDuration: 0.9 + Math.random() * 0.5,
+            fallDuration: 3.4 + Math.random() * 1.8,
+            fallDistance: height * (0.3 + Math.random() * 0.25),
+            radius: 2 + Math.random() * 1.8,
+            drift: (Math.random() - 0.5) * 30,
+            alpha: 0.16 + Math.random() * 0.14,
             phase: Math.random() * Math.PI * 2
         };
     }
@@ -310,8 +312,9 @@
         drawRain();
     }
 
-    // The authored bottom-to-navbar timeline runs from 1 to 0 (reverse playback).
-    // Visibly this is: navbar formation -> downward fall -> bottom impact -> downward drip.
+    // Reverse rainfall: a wide ripple contracts on the navbar, a glassy
+    // droplet emerges from its centre and drifts down while fading to
+    // opacity 0. Drops never reach the bottom of the screen.
     function updateRain(delta) {
         if (!rainEnabled || motionQuery.matches || !rainContext) {
             return;
@@ -325,8 +328,8 @@
 
         for (let index = raindrops.length - 1; index >= 0; index -= 1) {
             const drop = raindrops[index];
-            drop.progress -= delta / drop.duration;
-            if (drop.progress <= 0) {
+            drop.age += delta;
+            if (drop.age >= drop.rippleDuration + drop.fallDuration) {
                 raindrops.splice(index, 1);
             }
         }
@@ -342,60 +345,78 @@
     }
 
     function fillRainDrop(x, y, radius, stretch, alpha) {
+        if (alpha <= 0.003 || radius <= 0.05) {
+            return;
+        }
+
+        rainContext.save();
         rainContext.globalAlpha = alpha;
         rainDropPath(x, y, radius, stretch);
-        rainContext.fillStyle = 'rgba(190, 225, 255, 0.72)';
+
+        // Translucent body, bright crown and darker base read as glass.
+        const glass = rainContext.createLinearGradient(x, y - radius * 1.7 * stretch, x, y + radius);
+        glass.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+        glass.addColorStop(0.45, 'rgba(214, 232, 255, 0.14)');
+        glass.addColorStop(1, 'rgba(190, 225, 255, 0.32)');
+        rainContext.fillStyle = glass;
         rainContext.fill();
+
+        rainContext.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        rainContext.lineWidth = 0.6;
+        rainContext.stroke();
+
+        // Specular highlight on the upper left.
         rainContext.beginPath();
-        rainContext.arc(x - radius * 0.22, y - radius * 0.1, Math.max(0.35, radius * 0.2), 0, Math.PI * 2);
-        rainContext.fillStyle = 'rgba(255, 255, 255, 0.58)';
+        rainContext.ellipse(x - radius * 0.28, y - radius * 0.5 * stretch,
+            Math.max(0.3, radius * 0.2), Math.max(0.25, radius * 0.32), -0.5, 0, Math.PI * 2);
+        rainContext.fillStyle = 'rgba(255, 255, 255, 0.8)';
         rainContext.fill();
+        rainContext.restore();
     }
 
     function drawRaindrop(drop) {
-        const progress = Math.max(0, Math.min(1, drop.progress));
-        const startY = navbarBottom() - 3;
-        const impactY = height - 18;
-        const x = drop.x + drop.drift * (1 - progress) + Math.sin((1 - progress) * 5 + drop.phase) * 1.5;
+        const surfaceY = navbarBottom() - 2;
+        const total = drop.rippleDuration + drop.fallDuration;
+        const age = Math.max(0, Math.min(total, drop.age));
+        const sway = Math.sin(age * 1.4 + drop.phase) * 1.5;
 
         rainContext.save();
         rainContext.lineCap = 'round';
 
-        if (progress > 0.82) {
-            const formation = (1 - progress) / 0.18;
-            fillRainDrop(x, startY, drop.radius * (0.3 + formation * 0.7), 1.1, drop.alpha * formation);
-        } else if (progress > 0.20) {
-            const fall = (0.82 - progress) / 0.62;
-            const y = startY + (impactY - startY) * fall * fall;
-            rainContext.globalAlpha = drop.alpha * 0.32;
-            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.55)';
+        if (age < drop.rippleDuration) {
+            // A wide puddle ripple on the navbar contracts while the
+            // droplet forms in its centre.
+            const ripple = age / drop.rippleDuration;
+            const contract = 1 - Math.pow(1 - ripple, 2);
+            const rippleRadius = 26 - 22 * contract;
+            const envelope = Math.min(1, ripple / 0.12) * (1 - ripple * 0.9);
+            const x = drop.x + sway;
+
+            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.8)';
             rainContext.lineWidth = 1;
+
+            rainContext.globalAlpha = drop.alpha * 1.8 * envelope;
             rainContext.beginPath();
-            rainContext.moveTo(x - drop.drift * 0.04 * fall, y - 8 - fall * 18);
-            rainContext.lineTo(x, y);
+            rainContext.ellipse(x, surfaceY, rippleRadius, rippleRadius * 0.3, 0, 0, Math.PI * 2);
             rainContext.stroke();
-            fillRainDrop(x, y, drop.radius, 1 + fall * 0.3, drop.alpha);
-        } else if (progress > 0.10) {
-            const impact = (0.20 - progress) / 0.10;
-            const ripple = 4 + impact * 18;
-            rainContext.globalAlpha = drop.alpha * (1 - impact);
-            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.7)';
-            rainContext.lineWidth = 1;
+
+            rainContext.globalAlpha = drop.alpha * 0.9 * envelope;
             rainContext.beginPath();
-            rainContext.ellipse(x, impactY, ripple, ripple * 0.28, 0, 0, Math.PI * 2);
+            rainContext.ellipse(x, surfaceY, rippleRadius * 0.55, rippleRadius * 0.17, 0, 0, Math.PI * 2);
             rainContext.stroke();
-            fillRainDrop(x, impactY - 2, drop.radius * (1 - impact * 0.45), 0.65, drop.alpha * (1 - impact * 0.65));
+
+            const formation = Math.max(0, (ripple - 0.55) / 0.45);
+            if (formation > 0) {
+                fillRainDrop(x, surfaceY - drop.radius * 0.4,
+                    drop.radius * formation, 1.05, drop.alpha * formation);
+            }
         } else {
-            const drip = (0.10 - progress) / 0.10;
-            const y = impactY + drip * 54;
-            rainContext.globalAlpha = drop.alpha * (1 - drip * 0.7);
-            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.5)';
-            rainContext.lineWidth = Math.max(0.6, drop.radius * 0.42);
-            rainContext.beginPath();
-            rainContext.moveTo(x, impactY);
-            rainContext.lineTo(x, y);
-            rainContext.stroke();
-            fillRainDrop(x, y, drop.radius * (1 - drip * 0.4), 1.15, drop.alpha * (1 - drip * 0.7));
+            // The droplet detaches and drifts down, fading gradually to 0.
+            const fall = (age - drop.rippleDuration) / drop.fallDuration;
+            const y = surfaceY + drop.fallDistance * fall * fall;
+            const x = drop.x + drop.drift * fall + sway;
+            const fade = Math.pow(1 - fall, 1.4);
+            fillRainDrop(x, y, drop.radius, 1 + fall * 0.25, drop.alpha * fade);
         }
 
         rainContext.restore();
