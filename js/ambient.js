@@ -306,7 +306,7 @@
             return 56;
         }
         // Keep the whole ripple inside the navbar, off its bottom edge.
-        return rect.bottom - Math.max(14, rect.height * 0.28);
+        return rect.bottom - Math.max(24, rect.height * 0.35);
     }
 
     function syncRainVisibility() {
@@ -322,10 +322,10 @@
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
             age: 0,
-            rippleDuration: 0.45 + Math.random() * 0.25,
-            fallDuration: 0.6 + Math.random() * 0.4,
+            rippleDuration: 0.7 + Math.random() * 0.35,
+            fallDuration: 0.8 + Math.random() * 0.53,
             fallDistance: height * (0.35 + Math.random() * 0.3),
-            radius: 2 + Math.random() * 1.8,
+            radius: 2.5 + Math.random() * 2.25,
             drift: (Math.random() - 0.5) * 30,
             alpha: 0.08 + Math.random() * 0.07,
             phase: Math.random() * Math.PI * 2
@@ -419,7 +419,7 @@
             // more visible as it contracts, then cuts out abruptly.
             const ripple = age / drop.rippleDuration;
             const contract = 1 - Math.pow(1 - ripple, 2);
-            const rippleRadius = 34 - 30 * contract;
+            const rippleRadius = 68 - 64 * contract;
             const fadeIn = Math.min(1, ripple / 0.15);
             const envelope = ripple >= 0.85 ? 0 : fadeIn * (0.3 + 0.7 * ripple);
             const x = drop.x + sway;
