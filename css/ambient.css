@@ -334,33 +334,18 @@ a[class*="from-amber-600"]:focus-visible {
 
 /* Navbar visual settings and the glass drip layer. */
 
-/* Glass drips emerging from the navbar's bottom edge, in the navbar's own material. */
-#ambient-drips {
+/* Canvas layer for the custom water-drip animation at the navbar's edge. */
+#ambient-drip-canvas {
     position: fixed;
     inset: 0;
     z-index: 101;
-    overflow: hidden;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
 }
 
-#ambient-drips[hidden] {
+#ambient-drip-canvas[hidden] {
     display: none !important;
-}
-
-.ambient-drip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    box-sizing: border-box;
-    border: none;
-    background-color: rgba(23, 23, 23, 0.30);
-    background-image: radial-gradient(ellipse 85% 45% at 50% 35%,
-        rgba(255, 255, 255, 0.12) 0%,
-        rgba(255, 255, 255, 0) 75%);
-    -webkit-backdrop-filter: blur(2px) saturate(135%);
-    backdrop-filter: blur(2px) saturate(135%);
-    pointer-events: none;
-    will-change: transform, opacity, clip-path;
 }
 
 body.ambient-nav-open #nav-container {
@@ -545,6 +530,10 @@ body.ambient-nav-open #nav-container {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    #ambient-drip-canvas {
+        display: none !important;
+    }
+
     .ambient-settings {
         animation: none;
     }
