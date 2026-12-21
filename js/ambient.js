@@ -5,7 +5,7 @@
     const rainStorageKey = 'portfolio-reverse-rain';
     const rays = document.createElement('div');
     const canvas = document.createElement('canvas');
-    const dripCanvas = document.createElement('canvas');
+    const dripsContainer = document.createElement('div');
     const cursorGlow = document.createElement('div');
 
     rays.className = 'ambient-rays';
@@ -18,16 +18,15 @@
     cursorGlow.id = 'ambient-cursor-glow';
     cursorGlow.setAttribute('aria-hidden', 'true');
 
-    dripCanvas.id = 'ambient-drip-canvas';
-    dripCanvas.setAttribute('aria-hidden', 'true');
+    dripsContainer.id = 'ambient-drips';
+    dripsContainer.setAttribute('aria-hidden', 'true');
 
     document.body.insertBefore(rays, document.body.firstChild);
     document.body.insertBefore(canvas, rays.nextSibling);
     document.body.insertBefore(cursorGlow, canvas.nextSibling);
-    document.body.insertBefore(dripCanvas, cursorGlow.nextSibling);
+    document.body.insertBefore(dripsContainer, cursorGlow.nextSibling);
 
     const context = canvas.getContext('2d');
-    const dripContext = dripCanvas.getContext('2d');
     let width = window.innerWidth;
     let height = window.innerHeight;
     let feathers = [];
@@ -101,14 +100,6 @@
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-        dripCanvas.width = canvas.width;
-        dripCanvas.height = canvas.height;
-        dripCanvas.style.width = `${width}px`;
-        dripCanvas.style.height = `${height}px`;
-        if (dripContext) {
-            dripContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        }
 
         clearRaindrops();
         rainCountdown = 0.35;
@@ -298,7 +289,7 @@
     }
 
     function syncRainVisibility() {
-        dripCanvas.hidden = !rainEnabled || motionQuery.matches || !dripContext;
+        dripsContainer.hidden = !rainEnabled || motionQuery.matches;
     }
 
     function syncVisualLayers() {
@@ -315,7 +306,26 @@
         return rect.bottom > 0 ? rect.bottom : 72;
     }
 
+    function attachDropElements(drop) {
+        if (!dripsContainer) {
+            return;
+        }
+        drop.el = document.createElement('div');
+        drop.el.className = 'ambient-drip';
+        drop.el.style.width = `${drop.size * 4}px`;
+        drop.el.style.height = `${drop.size * 4.5}px`;
+        drop.el.style.opacity = '0';
+        dripsContainer.appendChild(drop.el);
+    }
+
+    function removeDropElements(drop) {
+        if (drop.el) {
+            drop.el.remove();
+        }
+    }
+
     function clearRaindrops() {
+        raindrops.forEach(removeDropElements);
         raindrops = [];
     }
 
@@ -324,141 +334,83 @@
         return clamped * clamped * (3 - 2 * clamped);
     }
 
-    function traceAttached(ctx, cx, edgeY, attachW, bx, by, rx, ry, closeTop) {
-        const neckH = Math.max(0, by - ry - edgeY);
-        ctx.beginPath();
-        ctx.moveTo(cx - attachW / 2, edgeY);
-        ctx.bezierCurveTo(
-            cx - attachW / 2, edgeY + neckH * 0.55,
-            cx - rx * 1.02, by - ry * 0.75,
-            cx - rx, by
-        );
-        ctx.bezierCurveTo(cx - rx, by + ry * 0.6, cx - rx * 0.5, by + ry, cx, by + ry);
-        ctx.bezierCurveTo(cx + rx * 0.5, by + ry, cx + rx, by + ry * 0.6, cx + rx, by);
-        ctx.bezierCurveTo(
-            cx + rx * 1.02, by - ry * 0.75,
-            cx + attachW / 2, edgeY + neckH * 0.55,
-            cx + attachW / 2, edgeY
-        );
-        if (closeTop) {
-            ctx.closePath();
-        }
+    // Bezier path builders in the element's local coordinates, where the
+    // navbar's bottom edge is y = 0. Smooth curves, no polygon faceting.
+    function attachedPath(cx, attachW, by, rx, ry) {
+        const neckH = Math.max(0, by - ry);
+        return `M ${cx - attachW / 2} 0 ` +
+            `C ${cx - attachW / 2} ${neckH * 0.55}, ${cx - rx * 1.02} ${by - ry * 0.75}, ${cx - rx} ${by} ` +
+            `C ${cx - rx} ${by + ry * 0.6}, ${cx - rx * 0.5} ${by + ry}, ${cx} ${by + ry} ` +
+            `C ${cx + rx * 0.5} ${by + ry}, ${cx + rx} ${by + ry * 0.6}, ${cx + rx} ${by} ` +
+            `C ${cx + rx * 1.02} ${by - ry * 0.75}, ${cx + attachW / 2} ${neckH * 0.55}, ${cx + attachW / 2} 0 Z`;
     }
 
-    function traceTeardrop(ctx, cx, topY, w, h) {
-        ctx.beginPath();
-        ctx.moveTo(cx, topY);
-        ctx.bezierCurveTo(cx + w * 0.5, topY + h * 0.16, cx + w, topY + h * 0.4, cx + w * 0.94, topY + h * 0.66);
-        ctx.bezierCurveTo(cx + w * 0.88, topY + h * 0.9, cx + w * 0.44, topY + h, cx, topY + h);
-        ctx.bezierCurveTo(cx - w * 0.44, topY + h, cx - w * 0.88, topY + h * 0.9, cx - w * 0.94, topY + h * 0.66);
-        ctx.bezierCurveTo(cx - w, topY + h * 0.4, cx - w * 0.5, topY + h * 0.16, cx, topY);
-        ctx.closePath();
+    function teardropPath(cx, topY, w, h) {
+        return `M ${cx} ${topY} ` +
+            `C ${cx + w * 0.5} ${topY + h * 0.16}, ${cx + w} ${topY + h * 0.4}, ${cx + w * 0.94} ${topY + h * 0.66} ` +
+            `C ${cx + w * 0.88} ${topY + h * 0.9}, ${cx + w * 0.44} ${topY + h}, ${cx} ${topY + h} ` +
+            `C ${cx - w * 0.44} ${topY + h}, ${cx - w * 0.88} ${topY + h * 0.9}, ${cx - w * 0.94} ${topY + h * 0.66} ` +
+            `C ${cx - w} ${topY + h * 0.4}, ${cx - w * 0.5} ${topY + h * 0.16}, ${cx} ${topY} Z`;
     }
 
-    function paintAttachedDrop(ctx, cx, edgeY, attachW, bx, by, rx, ry, alpha) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        // Body: exact navbar tint at the edge, deepening toward the bulb.
-        traceAttached(ctx, cx, edgeY, attachW, bx, by, rx, ry, true);
-        const body = ctx.createLinearGradient(cx, edgeY, cx, by + ry);
-        body.addColorStop(0, 'rgba(23, 23, 23, 0.30)');
-        body.addColorStop(0.55, 'rgba(20, 20, 26, 0.38)');
-        body.addColorStop(1, 'rgba(10, 10, 15, 0.48)');
-        ctx.fillStyle = body;
-        ctx.fill();
-
-        // Rim light along sides and bottom only, so the top stays seamless.
-        traceAttached(ctx, cx, edgeY, attachW, bx, by, rx, ry, false);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Specular highlight on the bulb.
-        ctx.beginPath();
-        ctx.ellipse(bx - rx * 0.38, by - ry * 0.42, Math.max(0.6, rx * 0.2), Math.max(0.8, ry * 0.3), -0.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-        ctx.shadowBlur = 4;
-        ctx.fill();
-        ctx.restore();
-    }
-
-    function paintFallingDrop(ctx, cx, topY, w, h, alpha) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        traceTeardrop(ctx, cx, topY, w, h);
-
-        const body = ctx.createLinearGradient(cx, topY, cx, topY + h);
-        body.addColorStop(0, 'rgba(45, 45, 55, 0.5)');
-        body.addColorStop(0.45, 'rgba(23, 23, 23, 0.36)');
-        body.addColorStop(1, 'rgba(10, 10, 15, 0.5)');
-        ctx.fillStyle = body;
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(cx - w * 0.34, topY + h * 0.42, Math.max(0.6, w * 0.18), Math.max(0.8, h * 0.1), -0.45, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
-        ctx.shadowBlur = 4;
-        ctx.fill();
-        ctx.restore();
-    }
-
-    function renderDrip(drop) {
-        if (!dripContext) {
+    function positionDrip(drop) {
+        if (!drop.el) {
             return;
         }
-        const ctx = dripContext;
         const edgeY = navbarEdgeY();
         const size = drop.size;
         const total = drop.growDuration + drop.neckDuration + drop.fallDuration;
         const age = Math.max(0, Math.min(total, drop.age));
+        const boxW = size * 4;
+        const cxLocal = boxW / 2;
+        let cx = drop.x;
+        let offsetY = 0;
+        let opacity = 1;
+        let d;
 
         if (age < drop.growDuration) {
-            // A wide, shallow bulge grows out of the navbar's bottom edge.
+            // A wide, shallow bulge grows monotonically from the edge.
             const g = smoothstep(age / drop.growDuration);
-            paintAttachedDrop(ctx, drop.x, edgeY, 2.6 * size * g, drop.x,
-                edgeY + size * 0.55 * g, size * (0.5 + 0.5 * g), size * 0.55 * g,
-                Math.min(1, age * 8));
+            d = attachedPath(cxLocal, 3.4 * size * g, size * 0.55 * g,
+                size * (0.5 + 0.5 * g), size * 0.55 * g);
+            opacity = Math.min(1, age * 8);
         } else if (age < drop.growDuration + drop.neckDuration) {
-            // The bulge elongates, a neck forms and thins, the bulb hangs compact.
+            // The neck forms and thins; the bulb only moves downward.
             const n = smoothstep((age - drop.growDuration) / drop.neckDuration);
-            const rx = size * (1 + 0.15 * Math.sin(n * Math.PI));
-            paintAttachedDrop(ctx, drop.x, edgeY,
-                2.6 * size + (0.3 * size - 2.6 * size) * n,
-                drop.x,
-                edgeY + size * (0.55 + 1.9 * Math.sin(n * Math.PI * 0.8)),
-                rx, rx * (0.55 + 0.45 * n), 1);
+            d = attachedPath(cxLocal,
+                3.4 * size + (0.3 * size - 3.4 * size) * n,
+                size * (0.55 + 1.5 * n),
+                size, size * (0.55 + 0.45 * n));
         } else {
-            // Pinch-off: a shaded teardrop detaches, wobbles and falls.
+            // Pinch-off: the teardrop detaches and only moves down.
             const f = (age - drop.growDuration - drop.neckDuration) / drop.fallDuration;
             const relax = smoothstep(Math.min(1, f * 2));
             const eased = 0.5 * f + 0.5 * f * f;
-            paintFallingDrop(ctx,
-                drop.x + drop.drift * f + Math.sin(f * 7 + drop.phase) * size * 0.15,
-                edgeY + size * 0.67 + drop.fallDistance * eased,
+            cx = drop.x + drop.drift * f + Math.sin(f * 7 + drop.phase) * size * 0.15;
+            offsetY = drop.fallDistance * eased;
+            opacity = Math.pow(1 - f, 1.4);
+            d = teardropPath(cxLocal, size * 1.05,
                 size * (0.95 - 0.05 * relax),
-                size * (2.0 - 0.3 * relax) + f * size * 0.3,
-                Math.pow(1 - f, 1.4));
+                size * (2.0 - 0.3 * relax) + f * size * 0.3);
         }
+
+        drop.el.style.opacity = String(opacity);
+        drop.el.style.clipPath = `path('${d}')`;
+        drop.el.style.transform = `translate(${cx - boxW / 2}px, ${edgeY + offsetY}px)`;
     }
 
     function createRaindrop() {
         return {
             x: 20 + Math.random() * Math.max(1, width - 40),
             age: 0,
-            growDuration: 0.5 + Math.random() * 0.3,
-            neckDuration: 0.5 + Math.random() * 0.3,
+            growDuration: 0.6 + Math.random() * 0.3,
+            neckDuration: 0.6 + Math.random() * 0.3,
             fallDuration: 0.9 + Math.random() * 0.5,
             fallDistance: height * (0.3 + Math.random() * 0.3),
             size: 5 + Math.random() * 4,
             drift: (Math.random() - 0.5) * 20,
-            phase: Math.random() * Math.PI * 2
+            phase: Math.random() * Math.PI * 2,
+            el: null
         };
     }
 
@@ -469,18 +421,21 @@
         syncRainVisibility();
     }
 
-    // Custom canvas water drips: a bulge grows from the navbar's bottom
-    // edge, a neck forms and thins until pinch-off, then a shaded
-    // teardrop wobbles and falls while fading to opacity 0. Drawn with
-    // bezier curves, gradient body, rim light and specular highlight.
+    // Glass water drips in the navbar's own material (same tint and same
+    // backdrop blur, no border, no drawn reflections). A wide bulge grows
+    // from the edge, a neck forms and thins until pinch-off, then a
+    // teardrop falls straight down while fading to opacity 0. All motion
+    // is monotonic downward: no bounce, no upward movement.
     function updateRain(delta) {
-        if (!rainEnabled || motionQuery.matches || !dripContext) {
+        if (!rainEnabled || motionQuery.matches) {
             return;
         }
 
         rainCountdown -= delta;
         if (rainCountdown <= 0 && raindrops.length < 6) {
-            raindrops.push(createRaindrop());
+            const drop = createRaindrop();
+            attachDropElements(drop);
+            raindrops.push(drop);
             rainCountdown = 0.65 + Math.random() * 0.85;
         }
 
@@ -488,6 +443,7 @@
             const drop = raindrops[index];
             drop.age += delta;
             if (drop.age >= drop.growDuration + drop.neckDuration + drop.fallDuration) {
+                removeDropElements(drop);
                 raindrops.splice(index, 1);
             }
         }
@@ -503,11 +459,8 @@
         if (visualEnabled.feathers) {
             feathers.forEach(drawFeather);
         }
-        if (dripContext) {
-            dripContext.clearRect(0, 0, width, height);
-            if (rainEnabled && !motionQuery.matches) {
-                raindrops.forEach(renderDrip);
-            }
+        if (rainEnabled && !motionQuery.matches) {
+            raindrops.forEach(positionDrip);
         }
     }
 
@@ -688,7 +641,7 @@
         }
     } else {
         canvas.remove();
-        dripCanvas.remove();
+        dripsContainer.remove();
         rays.remove();
         cursorGlow.remove();
     }

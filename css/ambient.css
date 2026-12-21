@@ -334,18 +334,30 @@ a[class*="from-amber-600"]:focus-visible {
 
 /* Navbar visual settings and the glass drip layer. */
 
-/* Canvas layer for the custom water-drip animation at the navbar's edge. */
-#ambient-drip-canvas {
+/* Glass drips at the navbar's bottom edge, in the navbar's own material:
+   same tint and same backdrop blur, no border, no drawn reflections.
+   Shapes come from a bezier clip-path generated per frame in JS. */
+#ambient-drips {
     position: fixed;
     inset: 0;
     z-index: 101;
-    width: 100%;
-    height: 100%;
+    overflow: hidden;
     pointer-events: none;
 }
 
-#ambient-drip-canvas[hidden] {
+#ambient-drips[hidden] {
     display: none !important;
+}
+
+.ambient-drip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(23, 23, 23, 0.30);
+    -webkit-backdrop-filter: blur(2px) saturate(135%);
+    backdrop-filter: blur(2px) saturate(135%);
+    pointer-events: none;
+    will-change: transform, opacity, clip-path;
 }
 
 body.ambient-nav-open #nav-container {
@@ -530,7 +542,7 @@ body.ambient-nav-open #nav-container {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #ambient-drip-canvas {
+    #ambient-drips {
         display: none !important;
     }
 
