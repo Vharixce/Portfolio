@@ -5,7 +5,7 @@ body {
 
 :root {
     --top-backdrop: #171300;
-    --cursor-glow-rgb: 202, 138, 4;
+    --cursor-glow-rgb: 97, 77, 0;
 }
 
 /* Lighter backdrop behind the navbar so the glass drips stay visible.
@@ -176,7 +176,7 @@ nav.fixed a:hover {
             rgba(202, 138, 4, 0.12) 47%,
             rgba(245, 245, 245, 0.045) 50%,
             transparent 60%);
-    opacity: 0.55;
+    opacity: 0.62;
     will-change: transform, opacity;
     animation: ambient-ray-drift 22s ease-in-out infinite alternate;
 }
@@ -243,19 +243,19 @@ nav.fixed a:hover {
 
 @keyframes ambient-top-rays-drift {
     0% {
-        transform: translate3d(-2%, -1%, 0) rotate(-2deg);
-        opacity: 0.72;
+        transform: translate3d(-2.5%, -1.5%, 0) rotate(-2.5deg);
+        opacity: 0.78;
     }
 
     100% {
-        transform: translate3d(3%, 1%, 0) rotate(3deg);
+        transform: translate3d(4%, 1.5%, 0) rotate(4deg);
         opacity: 1;
     }
 }
 
 @keyframes ambient-ray-drift {
     0% {
-        transform: translate3d(-4%, -2%, 0) rotate(-4deg);
+        transform: translate3d(-5%, -2.5%, 0) rotate(-5deg);
         opacity: 0.3;
     }
 
@@ -264,7 +264,7 @@ nav.fixed a:hover {
     }
 
     100% {
-        transform: translate3d(5%, 3%, 0) rotate(5deg);
+        transform: translate3d(6%, 3.5%, 0) rotate(6deg);
         opacity: 0.4;
     }
 }
@@ -633,7 +633,7 @@ body.ambient-nav-open #nav-container {
 }
 
 #ambient-glow-color-swatch {
-    background: #ca8a04;
+    background: #614d00;
 }
 
 .ambient-color-picker {

@@ -146,12 +146,12 @@
     }
 
     function shiftRays() {
-        const shiftX = (Math.random() - 0.5) * Math.min(width * 0.12, 160);
-        const shiftY = (Math.random() - 0.5) * Math.min(height * 0.12, 120);
-        const angle = (Math.random() - 0.5) * 4;
+        const shiftX = (Math.random() - 0.5) * Math.min(width * 0.16, 200);
+        const shiftY = (Math.random() - 0.5) * Math.min(height * 0.16, 150);
+        const angle = (Math.random() - 0.5) * 5;
 
         rays.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${angle}deg)`;
-        rays.style.opacity = (0.72 + Math.random() * 0.28).toFixed(2);
+        rays.style.opacity = (0.78 + Math.random() * 0.22).toFixed(2);
     }
 
     function gridHash(column, row, orientation) {
