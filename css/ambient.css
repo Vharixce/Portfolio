@@ -82,9 +82,8 @@ body > section span[class*="bg-neutral-700"] {
 }
 
 nav.fixed {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     background-color: rgba(23, 23, 23, 0.30);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(202, 138, 4, 0.06);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
 }
@@ -333,25 +332,13 @@ a[class*="from-amber-600"]:focus-visible {
     }
 }
 
-/* Navbar visual settings and the reverse rain layer. */
-#ambient-rain-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 101;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-#ambient-rain-canvas[hidden] {
-    display: none !important;
-}
+/* Navbar visual settings and the glass drip layer. */
 
 /* Glass drips emerging from the navbar's bottom edge, in the navbar's own material. */
 #ambient-drips {
     position: fixed;
     inset: 0;
-    z-index: 99;
+    z-index: 101;
     overflow: hidden;
     pointer-events: none;
 }
@@ -364,23 +351,21 @@ a[class*="from-amber-600"]:focus-visible {
     position: absolute;
     top: 0;
     left: 0;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-sizing: border-box;
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.09);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 1px solid rgba(255, 255, 255, 0.09);
     background-color: rgba(23, 23, 23, 0.30);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
+    transform-origin: 50% 0;
     pointer-events: none;
     will-change: transform, opacity;
 }
 
 .ambient-drip-bulb {
-    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
-}
-
-.ambient-drip-neck {
-    width: 4px;
-    border: none;
-    border-radius: 2px;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+    border-radius: 0 0 50% 50% / 0 0 70% 70%;
 }
 
 body.ambient-nav-open #nav-container {
@@ -565,10 +550,6 @@ body.ambient-nav-open #nav-container {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #ambient-rain-canvas {
-        display: none !important;
-    }
-
     .ambient-settings {
         animation: none;
     }
