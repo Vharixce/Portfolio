@@ -6,7 +6,7 @@
     // CSS pixels: 1cm = 96 / 2.54px, so this is approximately 0.5cm.
     const navbarDropSpread = 0.5 * 96 / 2.54;
     const navbarHoverMargin = navbarDropSpread;
-    const navbarDropCooldown = 1;
+    const navbarDropCooldown = 1.25;
     const ambientScriptElement = document.currentScript || document.querySelector('script[data-ambient]');
     const featherSvgUrl = ambientScriptElement && ambientScriptElement.src
         ? new URL('../images/feather.svg', ambientScriptElement.src).href
@@ -464,7 +464,7 @@
             drop.fromNavbar && drop.age < navbarDropCooldown
         ));
 
-        // The element width is size * 4; keep that whole zone clear for 1s.
+        // The element width is size * 4; keep that whole zone clear for 1.25s.
         for (let attempt = 0; attempt < 12; attempt += 1) {
             const offset = (Math.random() * 2 - 1) * navbarDropSpread;
             const x = Math.max(0, Math.min(width, navbarPointerX + offset));
