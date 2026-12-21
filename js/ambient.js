@@ -63,6 +63,8 @@
     let raindrops = [];
     let rainCountdown = 0.35;
     let rainEnabled = true;
+    let navbarHovered = false;
+    let navbarPointerX = 0;
 
     try {
         rainEnabled = window.localStorage.getItem(rainStorageKey) !== 'false';
@@ -322,6 +324,26 @@
         return rect.bottom > 0 ? rect.bottom : 72;
     }
 
+    function updateNavbarHover(event) {
+        const nav = document.querySelector('#nav-container nav');
+        if (!nav || event.pointerType === 'touch') {
+            navbarHovered = false;
+            return;
+        }
+
+        const rect = nav.getBoundingClientRect();
+        const hovered = event.clientX >= rect.left && event.clientX <= rect.right &&
+            event.clientY >= rect.top && event.clientY <= rect.bottom;
+
+        if (hovered && !navbarHovered) {
+            rainCountdown = 0;
+        }
+        navbarHovered = hovered;
+        if (hovered) {
+            navbarPointerX = event.clientX;
+        }
+    }
+
     function attachDropElements(drop) {
         if (!dripsContainer) {
             return;
@@ -415,9 +437,9 @@
         drop.el.style.transform = `translate(${cx - boxW / 2}px, ${edgeY + offsetY}px)`;
     }
 
-    function createRaindrop() {
+    function createRaindrop(x) {
         return {
-            x: 20 + Math.random() * Math.max(1, width - 40),
+            x: typeof x === 'number' ? x : 20 + Math.random() * Math.max(1, width - 40),
             age: 0,
             growDuration: 0.6 + Math.random() * 0.3,
             neckDuration: 0.6 + Math.random() * 0.3,
@@ -449,10 +471,12 @@
 
         rainCountdown -= delta;
         if (rainCountdown <= 0 && raindrops.length < 6) {
-            const drop = createRaindrop();
+            const drop = createRaindrop(navbarHovered ? navbarPointerX : undefined);
             attachDropElements(drop);
             raindrops.push(drop);
-            rainCountdown = 0.65 + Math.random() * 0.85;
+            rainCountdown = navbarHovered
+                ? 0.8 + Math.random() * 0.45
+                : 0.65 + Math.random() * 0.85;
         }
 
         for (let index = raindrops.length - 1; index >= 0; index -= 1) {
@@ -562,6 +586,7 @@
     function deactivatePointer() {
         pointerActive = false;
         pointerEnergy = 0;
+        navbarHovered = false;
         draw();
     }
 
@@ -632,6 +657,7 @@
         }, { passive: true });
 
         window.addEventListener('pointermove', (event) => {
+            updateNavbarHover(event);
             if (event.pointerType === 'touch') {
                 deactivatePointer();
                 return;
@@ -646,6 +672,8 @@
             cursorTargetY = event.clientY;
         }, { passive: true });
 
+        document.addEventListener('pointerover', updateNavbarHover, { passive: true });
+        document.addEventListener('pointerout', updateNavbarHover, { passive: true });
         document.addEventListener('pointerleave', deactivatePointer);
         window.addEventListener('blur', deactivatePointer);
 
