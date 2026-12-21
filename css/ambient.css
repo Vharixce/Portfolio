@@ -302,7 +302,7 @@ nav.fixed a:hover {
     }
 }
 
-/* Translucent glass buttons with a soft specular sheen and warm edge light. */
+/* Flat translucent buttons with a diagonal glass reflection on hover. */
 a[class*="from-amber-600"] {
     position: relative;
     overflow: hidden;
@@ -310,19 +310,19 @@ a[class*="from-amber-600"] {
     background-color: rgba(23, 23, 23, 0.38);
     background-image:
         linear-gradient(180deg,
-            rgba(255, 255, 255, 0.11) 0%,
-            rgba(255, 255, 255, 0.035) 46%,
+            rgba(255, 255, 255, 0.035) 0%,
+            rgba(255, 255, 255, 0.012) 46%,
             rgba(255, 255, 255, 0) 100%),
         linear-gradient(115deg,
-            rgba(255, 255, 255, 0.13) 0%,
-            rgba(255, 255, 255, 0.045) 38%,
-            rgba(255, 255, 255, 0.015) 66%,
-            rgba(202, 138, 4, 0.065) 100%);
+            rgba(255, 255, 255, 0.045) 0%,
+            rgba(255, 255, 255, 0.015) 38%,
+            rgba(255, 255, 255, 0.005) 66%,
+            rgba(202, 138, 4, 0.02) 100%);
     background-size: 100% 100%, 180% 100%;
     background-position: 0% 50%;
-    box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.025),
-        0 8px 24px rgba(0, 0, 0, 0.26),
-        0 0 18px rgba(202, 138, 4, 0.10);
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.012),
+        0 6px 18px rgba(0, 0, 0, 0.22),
+        0 0 12px rgba(202, 138, 4, 0.035);
     color: #f5f5f5;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     -webkit-backdrop-filter: blur(12px) saturate(135%);
@@ -334,14 +334,14 @@ a[class*="from-amber-600"] {
 a[class*="from-amber-600"]::after {
     content: "";
     position: absolute;
-    top: -70%;
-    bottom: -70%;
+    top: -200%;
+    bottom: -200%;
     left: -45%;
     width: 38%;
     pointer-events: none;
     background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.24), transparent);
     filter: blur(3px);
-    opacity: 1;
+    opacity: 0;
     transform: rotate(18deg) translateX(-180%);
 }
 
@@ -360,13 +360,13 @@ a[class*="from-amber-600"]:hover::after {
 
 @keyframes ambient-button-reflection {
     0% {
-        opacity: 1;
+        opacity: 0;
         transform: rotate(18deg) translateX(-180%);
     }
 
     25% {
         opacity: 1;
-        transform: rotate(18deg) translateX(120%);
+        transform: rotate(18deg) translateX(160%);
     }
 
     50% {
@@ -376,11 +376,11 @@ a[class*="from-amber-600"]:hover::after {
 
     75% {
         opacity: 1;
-        transform: rotate(18deg) translateX(280%);
+        transform: rotate(18deg) translateX(260%);
     }
 
     100% {
-        opacity: 1;
+        opacity: 0;
         transform: rotate(18deg) translateX(420%);
     }
 }
