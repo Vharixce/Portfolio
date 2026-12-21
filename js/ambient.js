@@ -352,24 +352,26 @@
             // then the bulge grows downward out of it. Every curve is
             // monotonic, so there is no bounce feel.
             const form = age / drop.formDuration;
-            scaleX = 1.7 * smoothstep(Math.min(1, form * 2.2));
-            scaleY = 0.08 + 0.47 * smoothstep(Math.max(0, (form - 0.35) / 0.65));
-            opacity = smoothstep(Math.min(1, form * 5));
+            const extend = 1 - Math.pow(1 - Math.min(1, form * 2), 2);
+            const grow = 1 - Math.pow(1 - Math.max(0, (form - 0.3) / 0.7), 2);
+            scaleX = 2.4 * extend;
+            scaleY = 0.08 + 0.42 * grow;
+            opacity = Math.min(1, form * 6);
         } else if (age < drop.formDuration + drop.morphDuration) {
             // Morphs smoothly from the horizontal bulge into a vertical drip.
             const morph = smoothstep((age - drop.formDuration) / drop.morphDuration);
-            scaleX = 1.7 + (0.85 - 1.7) * morph;
-            scaleY = 0.55 + (2.3 - 0.55) * morph;
+            scaleX = 2.4 + (0.8 - 2.4) * morph;
+            scaleY = 0.5 + (2.0 - 0.5) * morph;
         } else {
             // Detaches, rounds off and falls while fading gradually to 0.
             const fall = (age - drop.formDuration - drop.morphDuration) / drop.fallDuration;
-            const relax = smoothstep(Math.min(1, fall * 2));
+            const relax = smoothstep(Math.min(1, fall * 3));
             const eased = 0.5 * fall + 0.5 * fall * fall;
-            const topRadius = 50 * relax;
+            const topRadius = 38 * relax;
             cx = drop.x + drop.drift * fall + sway;
             topY = edgeY + drop.fallDistance * eased;
-            scaleX = 0.85 + (1 - 0.85) * relax;
-            scaleY = 2.3 + (1.15 - 2.3) * relax + fall * 0.25;
+            scaleX = 0.8 + (0.75 - 0.8) * relax;
+            scaleY = 2.0 + (1.3 - 2.0) * relax + fall * 0.2;
             opacity = Math.pow(1 - fall, 1.4);
             drop.bulb.style.borderRadius =
                 `${topRadius}% ${topRadius}% 50% 50% / ${topRadius}% ${topRadius}% 70% 70%`;
@@ -384,8 +386,8 @@
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
             age: 0,
-            formDuration: 0.5 + Math.random() * 0.3,
-            morphDuration: 0.5 + Math.random() * 0.3,
+            formDuration: 0.45 + Math.random() * 0.25,
+            morphDuration: 0.3 + Math.random() * 0.2,
             fallDuration: 0.8 + Math.random() * 0.53,
             fallDistance: height * (0.35 + Math.random() * 0.3),
             diameter: (2.5 + Math.random() * 2.25) * 2.4,
