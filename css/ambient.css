@@ -83,10 +83,10 @@ body > section span[class*="bg-neutral-700"] {
 
 nav.fixed {
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    background: linear-gradient(180deg, rgba(15, 15, 15, 0.78), rgba(5, 5, 5, 0.58));
+    background-color: rgba(23, 23, 23, 0.30);
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(202, 138, 4, 0.06);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(2px) saturate(135%);
+    backdrop-filter: blur(2px) saturate(135%);
 }
 
 nav.fixed a {
