@@ -3,6 +3,13 @@
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
+    const ambientScriptElement = document.currentScript || document.querySelector('script[data-ambient]');
+    const featherSvgUrl = ambientScriptElement && ambientScriptElement.src
+        ? new URL('../images/feather.svg', ambientScriptElement.src).href
+        : new URL('images/feather.svg', window.location.href).href;
+    const featherImage = new Image();
+    let featherAmberImage = null;
+    let featherImageReady = false;
     const topBackdrop = document.createElement('div');
     const topRays = document.createElement('div');
     const rays = document.createElement('div');
@@ -252,61 +259,47 @@
         context.restore();
     }
 
+    function loadFeatherImage() {
+        featherImage.addEventListener('load', () => {
+            const tintCanvas = document.createElement('canvas');
+            tintCanvas.width = 120;
+            tintCanvas.height = 250;
+            const tintContext = tintCanvas.getContext('2d');
+            if (tintContext) {
+                tintContext.drawImage(featherImage, 0, 0, 120, 250);
+                tintContext.globalCompositeOperation = 'source-in';
+                tintContext.fillStyle = '#ca8a04';
+                tintContext.fillRect(0, 0, 120, 250);
+                featherAmberImage = tintCanvas;
+            }
+            featherImageReady = true;
+            draw();
+        });
+        featherImage.addEventListener('error', () => {
+            featherImageReady = false;
+            featherAmberImage = null;
+        });
+        featherImage.src = featherSvgUrl;
+    }
+
     function drawFeather(feather) {
+        if (!featherImageReady) {
+            return;
+        }
         const x = feather.baseX + Math.sin(feather.phase) * feather.sway + pointerX * 18 * feather.depth;
         const y = feather.y + pointerY * 12 * feather.depth;
         const scale = feather.size / 32;
-        const color = feather.amber ? '202, 138, 4' : '229, 229, 229';
+        const image = feather.amber && featherAmberImage ? featherAmberImage : featherImage;
 
         context.save();
         context.translate(x, y);
         context.rotate(feather.angle + Math.sin(feather.phase) * 0.2);
         context.scale(scale, scale);
-        context.lineCap = 'round';
-        context.lineJoin = 'round';
-
-        // A diagonal quill and an open, asymmetric vane read as a feather.
-        context.beginPath();
-        context.moveTo(3.13, 9.62);
-        context.quadraticCurveTo(2.25, 10.5, 1.01, 10.5);
-        context.lineTo(-10.5, 10.5);
-        context.lineTo(-10.5, -1.01);
-        context.quadraticCurveTo(-10.5, -2.4, -9.62, -3.13);
-        context.lineTo(-0.38, -12.38);
-        context.bezierCurveTo(1.8, -16.5, 10.05, -16.8, 12.36, -9);
-        context.bezierCurveTo(13.5, -6, 13.2, -2.25, 12.36, 0.36);
-        context.closePath();
-
-        const fill = context.createLinearGradient(-12, -16, 12, 14);
-        fill.addColorStop(0, `rgba(${color}, ${feather.alpha * 0.32})`);
-        fill.addColorStop(0.55, `rgba(${color}, ${feather.alpha * 0.14})`);
-        fill.addColorStop(1, `rgba(${color}, ${feather.alpha * 0.04})`);
-        context.fillStyle = fill;
-        context.fill();
-        context.strokeStyle = `rgba(${color}, ${feather.alpha * 0.8})`;
-        context.lineWidth = 0.55;
-        context.stroke();
-
-        // The exposed quill extends beyond the vane, unlike a leaf stem.
-        context.beginPath();
-        context.moveTo(-15, 15);
-        context.quadraticCurveTo(-5.25, 3.75, 6, -6);
-        context.strokeStyle = `rgba(${color}, ${feather.alpha * 1.35})`;
-        context.lineWidth = 0.8;
-        context.stroke();
-
-        // Three fine barbs keep the silhouette simple at ambient sizes.
-        context.beginPath();
-        context.moveTo(-8.7, 9);
-        context.lineTo(1.8, 9);
-        context.moveTo(-4.5, 4.5);
-        context.lineTo(8.23, 4.5);
-        context.moveTo(0, 0);
-        context.lineTo(10.8, 0);
-        context.strokeStyle = `rgba(${color}, ${feather.alpha * 0.95})`;
-        context.lineWidth = 0.5;
-        context.stroke();
-
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        // Keep the same alpha peak as the original canvas feather.
+        context.globalAlpha = Math.min(1, feather.alpha * 1.35);
+        context.drawImage(image, -12, -25, 24, 50);
         context.restore();
     }
 
@@ -608,6 +601,7 @@
     }
 
     if (context) {
+        loadFeatherImage();
         resize();
         syncVisualLayers();
         applyMotionPreference();
