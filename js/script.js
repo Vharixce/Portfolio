@@ -8,6 +8,81 @@ const visualPreferences = {
     glow: { toggleId: 'ambient-glow-toggle', storageKey: 'portfolio-visual-glow' }
 };
 
+const gridTrianglePreferences = {
+    saturation: {
+        inputId: 'ambient-grid-saturation',
+        outputId: 'ambient-grid-saturation-value',
+        storageKey: 'portfolio-grid-triangle-saturation'
+    },
+    brightness: {
+        inputId: 'ambient-grid-brightness',
+        outputId: 'ambient-grid-brightness-value',
+        storageKey: 'portfolio-grid-triangle-brightness'
+    }
+};
+const gridTriangleDefault = 110;
+const gridTriangleValues = { saturation: gridTriangleDefault, brightness: gridTriangleDefault };
+
+function normalizeGridTriangleValue(value) {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? Math.max(0, Math.min(200, Math.round(numeric))) : gridTriangleDefault;
+}
+
+function storedGridTriangleValue(name) {
+    try {
+        const stored = window.localStorage.getItem(gridTrianglePreferences[name].storageKey);
+        return stored === null || stored.trim() === '' ? gridTriangleDefault : normalizeGridTriangleValue(stored);
+    } catch (_) {
+        return gridTriangleDefault;
+    }
+}
+
+Object.keys(gridTriangleValues).forEach((name) => {
+    gridTriangleValues[name] = storedGridTriangleValue(name);
+});
+
+function syncGridTriangleControl(name) {
+    const preference = gridTrianglePreferences[name];
+    const value = gridTriangleValues[name];
+    const input = document.getElementById(preference.inputId);
+    const output = document.getElementById(preference.outputId);
+    const valueText = `${value}%`;
+
+    if (input) {
+        input.value = String(value);
+        input.setAttribute('aria-valuetext', valueText);
+    }
+    if (output && output.textContent !== valueText) {
+        output.textContent = valueText;
+    }
+}
+
+function syncGridTriangleControls() {
+    Object.keys(gridTrianglePreferences).forEach((name) => syncGridTriangleControl(name));
+}
+
+function publishGridTrianglePreference(name) {
+    window.dispatchEvent(new CustomEvent('portfolio:gridtrianglechange', {
+        detail: { name, value: gridTriangleValues[name] / 100 }
+    }));
+}
+
+function updateGridTrianglePreference(name, value, persist = false) {
+    gridTriangleValues[name] = normalizeGridTriangleValue(value);
+    syncGridTriangleControl(name);
+    if (persist) {
+        try {
+            window.localStorage.setItem(
+                gridTrianglePreferences[name].storageKey,
+                String(gridTriangleValues[name])
+            );
+        } catch (_) {
+            // The setting still applies when storage is unavailable.
+        }
+    }
+    publishGridTrianglePreference(name);
+}
+
 function visualPreference(name) {
     try {
         return window.localStorage.getItem(visualPreferences[name].storageKey) !== 'false';
@@ -414,6 +489,7 @@ function syncAmbientMenu() {
             toggle.checked = visualPreference(name);
         }
     });
+    syncGridTriangleControls();
     applyTopColor(activeTopColor);
     applyGlowColor(activeGlowColor);
     syncTopColorPicker();
@@ -557,6 +633,30 @@ document.addEventListener('change', function (event) {
     publishVisualPreference(name, enabled);
 });
 
+document.addEventListener('input', function (event) {
+    if (!event.target) {
+        return;
+    }
+    const name = Object.keys(gridTrianglePreferences).find(
+        (key) => gridTrianglePreferences[key].inputId === event.target.id
+    );
+    if (name) {
+        updateGridTrianglePreference(name, event.target.value);
+    }
+});
+
+document.addEventListener('change', function (event) {
+    if (!event.target) {
+        return;
+    }
+    const name = Object.keys(gridTrianglePreferences).find(
+        (key) => gridTrianglePreferences[key].inputId === event.target.id
+    );
+    if (name) {
+        updateGridTrianglePreference(name, event.target.value, true);
+    }
+});
+
 document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') {
         return;
@@ -578,6 +678,7 @@ applyTopColor(storedTopColor());
 applyGlowColor(storedGlowColor());
 syncAmbientMenu();
 Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
+Object.keys(gridTriangleValues).forEach((name) => publishGridTrianglePreference(name));
 
 if (window.tailwind) {
     window.tailwind.config = {

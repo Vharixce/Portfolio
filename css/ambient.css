@@ -600,6 +600,47 @@ body.ambient-nav-open #nav-container {
     margin-top: 12px;
 }
 
+.ambient-triangle-controls {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ambient-triangle-controls-title {
+    margin-bottom: 10px;
+    color: #a3a3a3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ambient-slider-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #d4d4d4;
+    font-size: 12px;
+}
+
+.ambient-slider-heading output {
+    color: #a3a3a3;
+    font: 11px/1.4 monospace;
+}
+
+.ambient-triangle-slider {
+    display: block;
+    width: 100%;
+    margin: 6px 0 12px;
+    accent-color: #ca8a04;
+    cursor: pointer;
+}
+
+.ambient-triangle-slider:last-child {
+    margin-bottom: 0;
+}
+
 .ambient-color-button {
     flex: none;
     width: 42px;

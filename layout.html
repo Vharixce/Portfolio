@@ -79,6 +79,21 @@
         <span class="ambient-toggle-track" aria-hidden="true"><span></span></span>
       </span>
     </label>
+    <div class="ambient-triangle-controls">
+      <div class="ambient-triangle-controls-title">Filled triangles</div>
+      <div class="ambient-slider-heading">
+        <label for="ambient-grid-saturation">Saturation</label>
+        <output id="ambient-grid-saturation-value" for="ambient-grid-saturation">110%</output>
+      </div>
+      <input id="ambient-grid-saturation" class="ambient-triangle-slider" type="range"
+        min="0" max="200" step="1" value="110" aria-valuetext="110%">
+      <div class="ambient-slider-heading">
+        <label for="ambient-grid-brightness">Brightness</label>
+        <output id="ambient-grid-brightness-value" for="ambient-grid-brightness">110%</output>
+      </div>
+      <input id="ambient-grid-brightness" class="ambient-triangle-slider" type="range"
+        min="0" max="200" step="1" value="110" aria-valuetext="110%">
+    </div>
     <label class="ambient-toggle-row" for="ambient-rays-toggle">
       <span>Sun rays</span>
       <span class="ambient-toggle-control">

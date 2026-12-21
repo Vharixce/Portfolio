@@ -92,6 +92,46 @@
         // Storage can be unavailable in private browsing; the visuals still work.
     }
 
+    const gridTriangleStorageKeys = {
+        saturation: 'portfolio-grid-triangle-saturation',
+        brightness: 'portfolio-grid-triangle-brightness'
+    };
+    const gridTriangleLevels = { saturation: 1.1, brightness: 1.1 };
+    const gridTriangleBaseColors = {
+        amber: [245, 158, 11],
+        neutral: [229, 229, 229]
+    };
+    const gridTriangleFillColors = { amber: '', neutral: '' };
+
+    function storedGridTriangleLevel(name) {
+        try {
+            const stored = window.localStorage.getItem(gridTriangleStorageKeys[name]);
+            const value = stored === null || stored.trim() === '' ? NaN : Number(stored);
+            return Number.isFinite(value) ? Math.max(0, Math.min(2, value / 100)) : 1.1;
+        } catch (_) {
+            return 1.1;
+        }
+    }
+
+    Object.keys(gridTriangleLevels).forEach((name) => {
+        gridTriangleLevels[name] = storedGridTriangleLevel(name);
+    });
+
+    function syncGridTriangleFillColors() {
+        // CSS-style saturate() and brightness() math, limited to triangle fills.
+        Object.keys(gridTriangleBaseColors).forEach((name) => {
+            const rgb = gridTriangleBaseColors[name];
+            const luminance = rgb[0] * 0.213 + rgb[1] * 0.715 + rgb[2] * 0.072;
+            gridTriangleFillColors[name] = rgb.map((channel) => {
+                const saturated = luminance + (channel - luminance) * gridTriangleLevels.saturation;
+                const brightened = saturated * gridTriangleLevels.brightness;
+                return Math.max(0, Math.min(255, Math.round(brightened)));
+            }).join(', ');
+        });
+    }
+
+    syncGridTriangleFillColors();
+
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
 
@@ -217,9 +257,10 @@
             context.lineTo(bx, by);
             context.lineTo(cx, cy);
             context.closePath();
-            context.fillStyle = hash > 0.92
-                ? `rgba(245, 158, 11, ${alpha})`
-                : `rgba(229, 229, 229, ${alpha * 0.7})`;
+            const amber = hash > 0.92;
+            context.fillStyle = amber
+                ? `rgba(${gridTriangleFillColors.amber}, ${alpha})`
+                : `rgba(${gridTriangleFillColors.neutral}, ${alpha * 0.7})`;
             context.fill();
         }
 
@@ -677,6 +718,16 @@
             }
             visualEnabled[detail.name] = !!detail.enabled;
             syncVisualLayers();
+            draw();
+        });
+
+        window.addEventListener('portfolio:gridtrianglechange', (event) => {
+            const detail = event.detail || {};
+            if (!(detail.name in gridTriangleLevels) || !Number.isFinite(detail.value)) {
+                return;
+            }
+            gridTriangleLevels[detail.name] = Math.max(0, Math.min(2, detail.value));
+            syncGridTriangleFillColors();
             draw();
         });
 
