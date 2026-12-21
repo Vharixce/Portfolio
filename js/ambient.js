@@ -485,7 +485,7 @@
         pointerY += (pointerTargetY - pointerY) * 0.025;
         cursorX += (cursorTargetX - cursorX) * 0.6;
         cursorY += (cursorTargetY - cursorY) * 0.6;
-        cursorGlow.style.transform = `translate3d(${cursorX - 180}px, ${cursorY - 180}px, 0)`;
+        cursorGlow.style.transform = `translate3d(${cursorX - 240}px, ${cursorY - 240}px, 0)`;
 
         ambientTime += delta;
         pointerEnergy = Math.max(0, pointerEnergy - delta * 0.85);

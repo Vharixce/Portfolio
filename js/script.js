@@ -26,8 +26,8 @@ function publishVisualPreference(name, enabled) {
 }
 
 const topColorStorageKey = 'portfolio-top-backdrop';
-const topColorDefault = '#071700';
-const legacyTopColorDefault = '#2e2a26';
+const topColorDefault = '#171300';
+const legacyTopColorDefaults = ['#2e2a26', '#071700'];
 let activeTopColor = topColorDefault;
 let topColorWheel = null;
 
@@ -42,7 +42,7 @@ function normalizeHexColor(value) {
 function storedTopColor() {
     try {
         const stored = normalizeHexColor(window.localStorage.getItem(topColorStorageKey));
-        return !stored || stored === legacyTopColorDefault ? topColorDefault : stored;
+        return !stored || legacyTopColorDefaults.includes(stored) ? topColorDefault : stored;
     } catch (_) {
         return topColorDefault;
     }
