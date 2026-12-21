@@ -347,6 +347,42 @@ a[class*="from-amber-600"]:focus-visible {
     display: none !important;
 }
 
+/* Glass drips emerging from the navbar's bottom edge, in the navbar's own material. */
+#ambient-drips {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#ambient-drips[hidden] {
+    display: none !important;
+}
+
+.ambient-drip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: rgba(23, 23, 23, 0.30);
+    -webkit-backdrop-filter: blur(2px) saturate(135%);
+    backdrop-filter: blur(2px) saturate(135%);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.ambient-drip-bulb {
+    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+}
+
+.ambient-drip-neck {
+    width: 4px;
+    border: none;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
 body.ambient-nav-open #nav-container {
     z-index: 102;
 }
