@@ -306,7 +306,7 @@
             return 56;
         }
         // Keep the whole ripple inside the navbar, off its bottom edge.
-        return rect.bottom - Math.max(24, rect.height * 0.35);
+        return rect.bottom - Math.max(26, rect.height * 0.35);
     }
 
     function syncRainVisibility() {
@@ -372,6 +372,25 @@
         rainContext.closePath();
     }
 
+    function ripplePath(x, y, radius, squash, phase, time) {
+        const steps = 64;
+        rainContext.beginPath();
+        for (let index = 0; index <= steps; index += 1) {
+            const angle = (index / steps) * Math.PI * 2;
+            // Slight organic wobble so the ring distorts like water.
+            const wobble = 1 + 0.07 * Math.sin(3 * angle + phase + time * 2.2)
+                + 0.04 * Math.sin(5 * angle - phase * 1.7 + time * 1.3);
+            const px = x + Math.cos(angle) * radius * wobble;
+            const py = y + Math.sin(angle) * radius * squash * wobble;
+            if (index === 0) {
+                rainContext.moveTo(px, py);
+            } else {
+                rainContext.lineTo(px, py);
+            }
+        }
+        rainContext.closePath();
+    }
+
     function fillRainDrop(x, y, radius, stretch, alpha) {
         if (alpha <= 0.003 || radius <= 0.05) {
             return;
@@ -415,13 +434,14 @@
 
         if (age < drop.rippleDuration) {
             // A wide puddle ripple on the navbar contracts while the
-            // droplet forms in its centre. The ripple fades in, grows
-            // more visible as it contracts, then cuts out abruptly.
+            // droplet forms in its centre. Opacity ramps linearly from
+            // 0 to max over the whole ripple, then stops abruptly when
+            // the droplet detaches. The ring wobbles so it distorts
+            // like water instead of a perfect shrinking circle.
             const ripple = age / drop.rippleDuration;
             const contract = 1 - Math.pow(1 - ripple, 2);
             const rippleRadius = 68 - 64 * contract;
-            const fadeIn = Math.min(1, ripple / 0.15);
-            const envelope = ripple >= 0.85 ? 0 : fadeIn * (0.3 + 0.7 * ripple);
+            const envelope = ripple;
             const x = drop.x + sway;
 
             // A soft shadow blur gives the rings a blurred, glassy edge.
@@ -431,15 +451,13 @@
             rainContext.shadowColor = 'rgba(190, 225, 255, 0.35)';
 
             rainContext.globalAlpha = drop.alpha * 1.8 * envelope;
-            rainContext.beginPath();
-            rainContext.ellipse(x, surfaceY, rippleRadius, rippleRadius * 0.3, 0, 0, Math.PI * 2);
+            ripplePath(x, surfaceY, rippleRadius, 0.3, drop.phase, age);
             rainContext.fillStyle = 'rgba(190, 225, 255, 0.06)';
             rainContext.fill();
             rainContext.stroke();
 
             rainContext.globalAlpha = drop.alpha * 0.9 * envelope;
-            rainContext.beginPath();
-            rainContext.ellipse(x, surfaceY, rippleRadius * 0.55, rippleRadius * 0.17, 0, 0, Math.PI * 2);
+            ripplePath(x, surfaceY, rippleRadius * 0.55, 0.17, drop.phase + 1.3, age);
             rainContext.stroke();
 
             rainContext.shadowBlur = 0;
