@@ -3,10 +3,14 @@
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
+    const topBackdrop = document.createElement('div');
     const rays = document.createElement('div');
     const canvas = document.createElement('canvas');
     const dripsContainer = document.createElement('div');
     const cursorGlow = document.createElement('div');
+
+    topBackdrop.id = 'ambient-top-backdrop';
+    topBackdrop.setAttribute('aria-hidden', 'true');
 
     rays.className = 'ambient-rays';
     rays.setAttribute('aria-hidden', 'true');
@@ -21,7 +25,8 @@
     dripsContainer.id = 'ambient-drips';
     dripsContainer.setAttribute('aria-hidden', 'true');
 
-    document.body.insertBefore(rays, document.body.firstChild);
+    document.body.insertBefore(topBackdrop, document.body.firstChild);
+    document.body.insertBefore(rays, topBackdrop.nextSibling);
     document.body.insertBefore(canvas, rays.nextSibling);
     document.body.insertBefore(cursorGlow, canvas.nextSibling);
     document.body.insertBefore(dripsContainer, cursorGlow.nextSibling);
@@ -642,6 +647,7 @@
     } else {
         canvas.remove();
         dripsContainer.remove();
+        topBackdrop.remove();
         rays.remove();
         cursorGlow.remove();
     }

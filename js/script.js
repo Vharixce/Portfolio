@@ -25,6 +25,21 @@ function publishVisualPreference(name, enabled) {
     window.dispatchEvent(new CustomEvent('portfolio:visualchange', { detail: { name, enabled } }));
 }
 
+const topColorStorageKey = 'portfolio-top-backdrop';
+const topColorDefault = '#2e2a26';
+
+function storedTopColor() {
+    try {
+        return window.localStorage.getItem(topColorStorageKey) || topColorDefault;
+    } catch (_) {
+        return topColorDefault;
+    }
+}
+
+function applyTopColor(color) {
+    document.documentElement.style.setProperty('--top-backdrop', color);
+}
+
 function updateNavLayer() {
     const settings = document.getElementById('ambient-settings');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -51,10 +66,32 @@ function syncAmbientMenu() {
             toggle.checked = visualPreference(name);
         }
     });
+    const topColorInput = document.getElementById('ambient-top-color');
+    if (topColorInput) {
+        topColorInput.value = storedTopColor();
+    }
     updateNavLayer();
 }
 
 // Delegate navigation events because layout.html is loaded asynchronously.
+document.addEventListener('input', function (event) {
+    if (!event.target || event.target.id !== 'ambient-top-color') {
+        return;
+    }
+    applyTopColor(event.target.value);
+});
+
+document.addEventListener('change', function (event) {
+    if (!event.target || event.target.id !== 'ambient-top-color') {
+        return;
+    }
+    try {
+        window.localStorage.setItem(topColorStorageKey, event.target.value);
+    } catch (_) {
+        // The color still applies when storage is unavailable.
+    }
+});
+
 document.addEventListener('click', function (event) {
     if (!(event.target instanceof Element)) {
         return;
@@ -163,6 +200,7 @@ if (navContainer && typeof MutationObserver !== 'undefined') {
     menuObserver.observe(navContainer, { childList: true, subtree: true });
 }
 syncAmbientMenu();
+applyTopColor(storedTopColor());
 Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
 
 if (window.tailwind) {

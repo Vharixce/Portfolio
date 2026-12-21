@@ -3,6 +3,26 @@ body {
     isolation: isolate;
 }
 
+:root {
+    --top-backdrop: #2e2a26;
+}
+
+/* Lighter backdrop behind the navbar so the glass drips stay visible.
+   Sits above the section backgrounds, below the ambient canvas and content. */
+#ambient-top-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 240px;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+        var(--top-backdrop) 0%,
+        var(--top-backdrop) 45%,
+        transparent 100%);
+}
+
 #ambient-canvas,
 .ambient-rays {
     position: fixed;
@@ -452,6 +472,31 @@ body.ambient-nav-open #nav-container {
 
 .ambient-toggle-row + .ambient-toggle-row {
     margin-top: 12px;
+}
+
+.ambient-color-input {
+    flex: none;
+    width: 38px;
+    height: 24px;
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.ambient-color-input::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.ambient-color-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+.ambient-color-input::-moz-color-swatch {
+    border: none;
+    border-radius: 4px;
 }
 
 .ambient-toggle-control {
