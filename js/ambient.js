@@ -296,10 +296,17 @@
         context.restore();
     }
 
-    function navbarBottom() {
+    function navbarSurfaceY() {
         const nav = document.querySelector('#nav-container nav');
-        const bottom = nav ? nav.getBoundingClientRect().bottom : 72;
-        return bottom > 0 ? bottom : 72;
+        if (!nav) {
+            return 56;
+        }
+        const rect = nav.getBoundingClientRect();
+        if (rect.bottom <= 0) {
+            return 56;
+        }
+        // Keep the whole ripple inside the navbar, off its bottom edge.
+        return rect.bottom - Math.max(12, rect.height * 0.25);
     }
 
     function syncRainVisibility() {
@@ -315,9 +322,9 @@
         return {
             x: 14 + Math.random() * Math.max(1, width - 28),
             age: 0,
-            rippleDuration: 0.9 + Math.random() * 0.5,
-            fallDuration: 3.4 + Math.random() * 1.8,
-            fallDistance: height * (0.3 + Math.random() * 0.25),
+            rippleDuration: 0.45 + Math.random() * 0.25,
+            fallDuration: 1.2 + Math.random() * 0.8,
+            fallDistance: height * (0.35 + Math.random() * 0.3),
             radius: 2 + Math.random() * 1.8,
             drift: (Math.random() - 0.5) * 30,
             alpha: 0.16 + Math.random() * 0.14,
@@ -396,7 +403,7 @@
     }
 
     function drawRaindrop(drop) {
-        const surfaceY = navbarBottom() - 2;
+        const surfaceY = navbarSurfaceY();
         const total = drop.rippleDuration + drop.fallDuration;
         const age = Math.max(0, Math.min(total, drop.age));
         const sway = Math.sin(age * 1.4 + drop.phase) * 1.5;
@@ -406,19 +413,26 @@
 
         if (age < drop.rippleDuration) {
             // A wide puddle ripple on the navbar contracts while the
-            // droplet forms in its centre.
+            // droplet forms in its centre. The ripple fades in, grows
+            // more visible as it contracts, then cuts out abruptly.
             const ripple = age / drop.rippleDuration;
             const contract = 1 - Math.pow(1 - ripple, 2);
             const rippleRadius = 26 - 22 * contract;
-            const envelope = Math.min(1, ripple / 0.12) * (1 - ripple * 0.9);
+            const fadeIn = Math.min(1, ripple / 0.15);
+            const envelope = ripple >= 0.85 ? 0 : fadeIn * (0.3 + 0.7 * ripple);
             const x = drop.x + sway;
 
-            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.8)';
-            rainContext.lineWidth = 1;
+            // A soft shadow blur gives the rings a blurred, glassy edge.
+            rainContext.strokeStyle = 'rgba(190, 225, 255, 0.65)';
+            rainContext.lineWidth = 0.8;
+            rainContext.shadowBlur = 6;
+            rainContext.shadowColor = 'rgba(190, 225, 255, 0.35)';
 
             rainContext.globalAlpha = drop.alpha * 1.8 * envelope;
             rainContext.beginPath();
             rainContext.ellipse(x, surfaceY, rippleRadius, rippleRadius * 0.3, 0, 0, Math.PI * 2);
+            rainContext.fillStyle = 'rgba(190, 225, 255, 0.06)';
+            rainContext.fill();
             rainContext.stroke();
 
             rainContext.globalAlpha = drop.alpha * 0.9 * envelope;
@@ -426,13 +440,15 @@
             rainContext.ellipse(x, surfaceY, rippleRadius * 0.55, rippleRadius * 0.17, 0, 0, Math.PI * 2);
             rainContext.stroke();
 
+            rainContext.shadowBlur = 0;
+
             const formation = Math.max(0, (ripple - 0.55) / 0.45);
             if (formation > 0) {
                 fillRainDrop(x, surfaceY - drop.radius * 0.4,
                     drop.radius * formation, 1.05, drop.alpha * formation);
             }
         } else {
-            // The droplet detaches and drifts down, fading gradually to 0.
+            // The droplet detaches and falls fast, fading gradually to 0.
             const fall = (age - drop.rippleDuration) / drop.fallDuration;
             const y = surfaceY + drop.fallDistance * fall * fall;
             const x = drop.x + drop.drift * fall + sway;
