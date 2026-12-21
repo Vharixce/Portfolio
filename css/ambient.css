@@ -367,7 +367,7 @@ a[class*="from-amber-600"]::after {
     background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.24), transparent);
     filter: blur(3px);
     opacity: 0;
-    transform: rotate(18deg) translateX(-180%);
+    transform: rotate(22deg) translateX(-180%);
 }
 
 a[class*="from-amber-600"]:hover {
@@ -380,33 +380,33 @@ a[class*="from-amber-600"]:hover {
 }
 
 a[class*="from-amber-600"]:hover::after {
-    animation: ambient-button-reflection 900ms ease both;
+    animation: ambient-button-reflection 750ms ease both;
 }
 
 @keyframes ambient-button-reflection {
     0% {
         opacity: 0;
-        transform: rotate(18deg) translateX(-180%);
+        transform: rotate(22deg) translateX(-180%);
     }
 
-    25% {
+    30% {
         opacity: 0.4;
-        transform: rotate(18deg) translateX(160%);
+        transform: rotate(22deg) translateX(160%);
     }
 
-    50% {
+    60% {
         opacity: 0;
-        transform: rotate(18deg) translateX(200%);
+        transform: rotate(22deg) translateX(200%);
     }
 
-    75% {
-        opacity: 0.3;
-        transform: rotate(18deg) translateX(260%);
+    80% {
+        opacity: 0.2;
+        transform: rotate(22deg) translateX(260%);
     }
 
     100% {
         opacity: 0;
-        transform: rotate(18deg) translateX(420%);
+        transform: rotate(22deg) translateX(420%);
     }
 }
 
