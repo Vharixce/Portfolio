@@ -102,7 +102,11 @@
         saturation: 'portfolio-grid-triangle-saturation',
         brightness: 'portfolio-grid-triangle-brightness'
     };
-    const gridTriangleLevels = { saturation: 1.1, brightness: 1.1 };
+    const gridTriangleLevelLimits = {
+        saturation: { defaultValue: 2, maxValue: 3 },
+        brightness: { defaultValue: 1.1, maxValue: 2 }
+    };
+    const gridTriangleLevels = { saturation: 2, brightness: 1.1 };
     const gridTriangleBaseColors = {
         amber: [245, 158, 11],
         neutral: [229, 229, 229]
@@ -110,12 +114,15 @@
     const gridTriangleFillColors = { amber: '', neutral: '' };
 
     function storedGridTriangleLevel(name) {
+        const limits = gridTriangleLevelLimits[name];
         try {
             const stored = window.localStorage.getItem(gridTriangleStorageKeys[name]);
             const value = stored === null || stored.trim() === '' ? NaN : Number(stored);
-            return Number.isFinite(value) ? Math.max(0, Math.min(2, value / 100)) : 1.1;
+            return Number.isFinite(value)
+                ? Math.max(0, Math.min(limits.maxValue, value / 100))
+                : limits.defaultValue;
         } catch (_) {
-            return 1.1;
+            return limits.defaultValue;
         }
     }
 
@@ -840,7 +847,8 @@
             if (!(detail.name in gridTriangleLevels) || !Number.isFinite(detail.value)) {
                 return;
             }
-            gridTriangleLevels[detail.name] = Math.max(0, Math.min(2, detail.value));
+            const limits = gridTriangleLevelLimits[detail.name];
+            gridTriangleLevels[detail.name] = Math.max(0, Math.min(limits.maxValue, detail.value));
             syncGridTriangleFillColors();
             draw();
         });

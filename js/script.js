@@ -12,32 +12,39 @@ const gridTrianglePreferences = {
     saturation: {
         inputId: 'ambient-grid-saturation',
         outputId: 'ambient-grid-saturation-value',
-        storageKey: 'portfolio-grid-triangle-saturation'
+        storageKey: 'portfolio-grid-triangle-saturation',
+        defaultValue: 200,
+        maxValue: 300
     },
     brightness: {
         inputId: 'ambient-grid-brightness',
         outputId: 'ambient-grid-brightness-value',
-        storageKey: 'portfolio-grid-triangle-brightness'
+        storageKey: 'portfolio-grid-triangle-brightness',
+        defaultValue: 110,
+        maxValue: 200
     }
 };
-const gridTriangleDefault = 110;
-const gridTriangleValues = { saturation: gridTriangleDefault, brightness: gridTriangleDefault };
+const gridTriangleValues = {};
 
-function normalizeGridTriangleValue(value) {
+function normalizeGridTriangleValue(name, value) {
+    const preference = gridTrianglePreferences[name];
     const numeric = Number(value);
-    return Number.isFinite(numeric) ? Math.max(0, Math.min(200, Math.round(numeric))) : gridTriangleDefault;
+    return Number.isFinite(numeric)
+        ? Math.max(0, Math.min(preference.maxValue, Math.round(numeric)))
+        : preference.defaultValue;
 }
 
 function storedGridTriangleValue(name) {
+    const preference = gridTrianglePreferences[name];
     try {
-        const stored = window.localStorage.getItem(gridTrianglePreferences[name].storageKey);
-        return stored === null || stored.trim() === '' ? gridTriangleDefault : normalizeGridTriangleValue(stored);
+        const stored = window.localStorage.getItem(preference.storageKey);
+        return stored === null || stored.trim() === '' ? preference.defaultValue : normalizeGridTriangleValue(name, stored);
     } catch (_) {
-        return gridTriangleDefault;
+        return preference.defaultValue;
     }
 }
 
-Object.keys(gridTriangleValues).forEach((name) => {
+Object.keys(gridTrianglePreferences).forEach((name) => {
     gridTriangleValues[name] = storedGridTriangleValue(name);
 });
 
@@ -68,7 +75,7 @@ function publishGridTrianglePreference(name) {
 }
 
 function updateGridTrianglePreference(name, value, persist = false) {
-    gridTriangleValues[name] = normalizeGridTriangleValue(value);
+    gridTriangleValues[name] = normalizeGridTriangleValue(name, value);
     syncGridTriangleControl(name);
     if (persist) {
         try {
@@ -574,7 +581,7 @@ function resetAmbientSettings() {
     Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, true));
 
     Object.keys(gridTrianglePreferences).forEach((name) => {
-        gridTriangleValues[name] = gridTriangleDefault;
+        gridTriangleValues[name] = gridTrianglePreferences[name].defaultValue;
         publishGridTrianglePreference(name);
     });
 
