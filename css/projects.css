@@ -1,0 +1,49 @@
+/* Project pages in the homepage style.
+   Linked only from projects/*.html. Rules are scoped under `body` so they
+   win over the Tailwind CDN utilities regardless of stylesheet order. */
+
+/* Main content card: the homepage card recipe (neutral-900 panel,
+   neutral-500 border, soft shadow, lift on hover). */
+body div.rounded-lg.overflow-hidden.shadow-lg {
+    background-color: #171717; /* neutral-900 */
+    border: 1px solid #737373; /* neutral-500 */
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+    transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+body div.rounded-lg.overflow-hidden.shadow-lg:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* Media frames: the same subtle light border the glass navbar uses. */
+body .border-neutral-600 {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Secondary buttons: the homepage shows a visible neutral-600 border. */
+body a.bg-neutral-800 {
+    border: 1px solid #525252; /* neutral-600 */
+}
+
+/* Hero titles at the same scale as the homepage hero (text-5xl). */
+body h1.tracking-in-expand {
+    font-size: 3rem;
+    line-height: 1.1;
+}
+
+/* Hero image melts into the neutral-950 page background. */
+body section[style*="background-image"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 140px;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0), #0a0a0a);
+    pointer-events: none;
+}
+
+body ::selection {
+    background: rgba(245, 158, 11, 0.35);
+}
