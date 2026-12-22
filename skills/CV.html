@@ -153,7 +153,7 @@
                 <div class="cv-row">
                     <span class="cv-label">Name</span>
                     <span class="cv-value"><span class="cv-secret"
-                            data-real="Vito Alexander Menschaart">[redacted]</span></span>
+                            data-field="name">[redacted]</span></span>
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">To go by</span>
@@ -166,17 +166,17 @@
                 <div class="cv-row">
                     <span class="cv-label">Tel. Nr.</span>
                     <span class="cv-value"><span class="cv-secret"
-                            data-real="0617146099">[redacted]</span></span>
+                            data-field="phone">[redacted]</span></span>
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">Email</span>
                     <span class="cv-value"><span class="cv-secret"
-                            data-real="6fpersonal@pm.me">[redacted]</span></span>
+                            data-field="email">[redacted]</span></span>
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">Address</span>
                     <span class="cv-value"><span class="cv-secret"
-                            data-real="Zuiderparklaan, The Hague">[redacted]</span></span>
+                            data-field="address">[redacted]</span></span>
                 </div>
 
                 <h3 class="cv-subhead">Linguistic skills</h3>
@@ -295,31 +295,75 @@
 
     <script>
         (function () {
-            // The password that reveals the redacted fields. Change this
-            // value to set a different password.
-            const CV_PASSWORD = 'AmberGlass#2026';
+            // The redacted fields are encrypted with AES-GCM. The decryption key
+            // is derived from the entered password with PBKDF2, so neither the
+            // password nor the personal details appear anywhere in this file.
+            // Changing the password requires re-encrypting CV_DATA below.
+            const CV_SALT = 'o5+RH2d67fiMe+0GZw1Jlg==';
+            const CV_IV = '1RPIs3isl1Gq7FVL';
+            const CV_ITERATIONS = 600000;
+            const CV_DATA = 's8JhwUUHjHQ44osu5CpwTR/NnxrjATAUzqyY87PfGHGz7SyCLtwxN4Pig9sXDrNXTXm2wDYOzYC4mp9xcRWExuws5Pnd6m6ZUDPXN2gT3bHPCTY3U7dkhWTOZ2EKaRlu4RMkJrtIIYusVgM6aylGkf4CVOnQ3WDaWO+g9527nwYmwAPLPaHS7mlv';
 
             const form = document.getElementById('cv-lock');
             const input = document.getElementById('cv-password');
             const button = document.getElementById('cv-unlock-btn');
             const status = document.getElementById('cv-lock-status');
 
-            form.addEventListener('submit', function (event) {
+            function base64ToBytes(base64) {
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return bytes;
+            }
+
+            async function decryptData(password) {
+                const encoder = new TextEncoder();
+                const baseKey = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+                const key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: base64ToBytes(CV_SALT), iterations: CV_ITERATIONS, hash: 'SHA-256' },
+                    baseKey,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['decrypt']
+                );
+                const plain = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: base64ToBytes(CV_IV) },
+                    key,
+                    base64ToBytes(CV_DATA)
+                );
+                return JSON.parse(new TextDecoder().decode(plain));
+            }
+
+            form.addEventListener('submit', async function (event) {
                 event.preventDefault();
                 if (form.classList.contains('unlocked')) return;
 
-                if (input.value === CV_PASSWORD) {
+                if (!window.crypto || !crypto.subtle) {
+                    status.textContent = 'Unlocking requires a secure https connection.';
+                    status.className = 'cv-lock-status error';
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = 'Checking password...';
+                status.className = 'cv-lock-status';
+
+                try {
+                    const data = await decryptData(input.value);
                     document.querySelectorAll('.cv-secret').forEach(function (el) {
-                        el.textContent = el.getAttribute('data-real');
-                        el.classList.add('revealed');
+                        const value = data[el.getAttribute('data-field')];
+                        if (value) {
+                            el.textContent = value;
+                            el.classList.add('revealed');
+                        }
                     });
                     form.classList.add('unlocked');
                     input.disabled = true;
-                    button.disabled = true;
                     button.textContent = 'Unlocked';
                     status.textContent = 'Password correct. All redacted fields are now visible.';
                     status.className = 'cv-lock-status success';
-                } else {
+                } catch (err) {
+                    button.disabled = false;
                     status.textContent = 'Incorrect password, please try again.';
                     status.className = 'cv-lock-status error';
                     form.classList.remove('shake');
