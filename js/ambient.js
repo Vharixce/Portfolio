@@ -182,14 +182,18 @@
 
     function syncTopBackdrop() {
         const aboutHeading = document.querySelector('#about h2');
+        // CV and project pages have no about heading. Give them a comparable
+        // lit fall zone so the glass drips and top rays do not disappear
+        // against the dark page background after the first 240px.
+        const fallbackHeight = Math.max(240, Math.round(height * 0.55));
         if (!aboutHeading) {
-            topBackdrop.style.removeProperty('height');
+            topBackdrop.style.height = `${fallbackHeight}px`;
             return;
         }
 
         // End the fade just before the first about heading: "Who Am I Exactly?".
         const headingTop = aboutHeading.getBoundingClientRect().top + window.scrollY;
-        topBackdrop.style.height = `${Math.max(240, headingTop - 24)}px`;
+        topBackdrop.style.height = `${Math.max(fallbackHeight, headingTop - 24)}px`;
     }
 
     function resize() {
