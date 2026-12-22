@@ -136,12 +136,13 @@ body > section span[class*="bg-neutral-700"] {
 
 /* Navbar and footer share one exact glass recipe. Keep these selectors
    together so their color, alpha, opacity, border, shadow and blur cannot
-   drift apart. "none" also overrides the nav's Tailwind shadow-md class. */
+   drift apart. The higher shared alpha reduces the visible difference caused
+   by their different backdrops. "none" overrides the nav's shadow-md class. */
 nav.fixed,
 #footer-container footer.bg-black {
     color: #ffffff;
     opacity: 1;
-    background-color: rgba(23, 23, 23, 0.30);
+    background-color: rgba(23, 23, 23, 0.85);
     background-image: none;
     border: none;
     box-shadow: none;
