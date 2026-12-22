@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" font-family="Ubuntu Sans, Arial, sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe0d9"/>
+      <stop offset="1" stop-color="#e6d9c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="440" height="280" fill="#0a0a0a"/>
+
+  <!-- Left panel: photo and personalia -->
+  <rect x="20" y="16" width="150" height="248" fill="#151515" stroke="#3a3a3a" stroke-width="1"/>
+  <rect x="34" y="30" width="122" height="82" rx="6" fill="url(#sky)"/>
+  <circle cx="95" cy="60" r="15" fill="#253040"/>
+  <rect x="76" y="78" width="38" height="28" rx="9" fill="#253040"/>
+  <text x="34" y="140" font-size="15" font-style="italic" font-weight="700" fill="#fafafa">Personalia</text>
+  <rect x="34" y="154" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="122" y="154" width="34" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="34" y="170" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="132" y="170" width="24" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="34" y="186" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="112" y="186" width="44" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="34" y="202" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="122" y="202" width="34" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="34" y="218" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="106" y="218" width="50" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="34" y="234" width="38" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="112" y="234" width="44" height="5" rx="2" fill="#d4d4d4"/>
+  <text x="34" y="258" font-size="9" font-weight="600" fill="#e5e5e5">Linguistic skills</text>
+
+  <!-- Right panel: education -->
+  <rect x="170" y="16" width="250" height="118" fill="#101010" stroke="#3a3a3a" stroke-width="1"/>
+  <rect x="170" y="16" width="250" height="22" fill="#1c1c1c"/>
+  <text x="295" y="31" font-size="10" letter-spacing="2" fill="#f5f5f5" text-anchor="middle">EDUCATION</text>
+  <rect x="182" y="50" width="66" height="5" rx="2" fill="#6b6b6b"/>
+  <circle cx="264" cy="52" r="2.5" fill="#e5e5e5"/>
+  <rect x="272" y="49" width="96" height="5" rx="2" fill="#d4d4d4"/>
+  <circle cx="264" cy="66" r="2.5" fill="#e5e5e5"/>
+  <rect x="272" y="63" width="120" height="5" rx="2" fill="#d4d4d4"/>
+  <circle cx="264" cy="80" r="2.5" fill="#e5e5e5"/>
+  <rect x="272" y="77" width="72" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="182" y="98" width="66" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="182" y="110" width="52" height="5" rx="2" fill="#6b6b6b"/>
+  <circle cx="264" cy="100" r="2.5" fill="#e5e5e5"/>
+  <rect x="272" y="97" width="128" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="272" y="107" width="104" height="4" rx="2" fill="#6b6b6b"/>
+  <circle cx="264" cy="122" r="2.5" fill="#e5e5e5"/>
+  <rect x="272" y="119" width="112" height="5" rx="2" fill="#d4d4d4"/>
+
+  <!-- Right panel: work experience -->
+  <rect x="170" y="134" width="250" height="130" fill="#101010" stroke="#3a3a3a" stroke-width="1"/>
+  <rect x="170" y="134" width="250" height="22" fill="#1c1c1c"/>
+  <text x="295" y="149" font-size="10" letter-spacing="2" fill="#f5f5f5" text-anchor="middle">WORK EXPERIENCE</text>
+  <rect x="182" y="168" width="62" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="272" y="168" width="130" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="182" y="190" width="62" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="272" y="190" width="136" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="272" y="200" width="110" height="4" rx="2" fill="#6b6b6b"/>
+  <rect x="182" y="222" width="62" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="272" y="222" width="80" height="5" rx="2" fill="#d4d4d4"/>
+  <rect x="182" y="244" width="62" height="5" rx="2" fill="#6b6b6b"/>
+  <rect x="272" y="244" width="120" height="5" rx="2" fill="#d4d4d4"/>
+</svg>

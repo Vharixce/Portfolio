@@ -132,20 +132,42 @@
     <main class="cv-page">
         <h1 class="cv-title tracking-in-expand">Curriculum Vitae</h1>
 
-        <!-- Password gate for the redacted fields -->
+        <!-- Password gate for the protected CV -->
         <form id="cv-lock" class="cv-lock cv-glass" autocomplete="off">
             <div class="cv-lock-text">
-                <strong>Protected details</strong>
-                <span>Some fields are redacted. Enter the password to reveal them.</span>
+                <strong>Protected CV</strong>
+                <span>Enter the password to choose how you want to view the CV.</span>
             </div>
             <input type="password" id="cv-password" placeholder="Password"
                 autocomplete="new-password"
-                aria-label="Password to reveal the redacted CV fields">
+                aria-label="Password to unlock the CV">
             <button type="submit" id="cv-unlock-btn" class="cv-unlock-btn">Unlock</button>
             <p id="cv-lock-status" class="cv-lock-status" role="status" aria-live="polite"></p>
         </form>
 
-        <div class="cv-sheet">
+        <!-- View options, shown after the correct password -->
+        <div id="cv-options" class="cv-options" hidden>
+            <div id="cv-option-website" class="cv-option cv-glass">
+                <button type="button" id="cv-view-website" class="cv-option-hit">
+                    <img src="../images/cv-website-preview.svg" alt="Small preview of the CV on the website"
+                        class="cv-option-preview">
+                    <span class="cv-option-title">View on website</span>
+                    <span class="cv-option-sub">Show the CV on this page</span>
+                </button>
+            </div>
+            <div class="cv-option cv-glass">
+                <a class="cv-option-hit" href="../files/cv.pdf" target="_blank" rel="noopener">
+                    <img src="../images/cv-pdf-preview.svg" alt="Small preview of the PDF CV"
+                        class="cv-option-preview">
+                    <span class="cv-option-title">View / download PDF</span>
+                    <span class="cv-option-sub">Open the PDF in a new tab</span>
+                </a>
+                <a class="cv-option-download" href="../files/cv.pdf" download>Download PDF</a>
+            </div>
+        </div>
+
+        <!-- The CV itself, shown after choosing "View on website" -->
+        <div id="cv-sheet" class="cv-sheet" hidden>
             <!-- Left column: photo and personalia -->
             <aside class="cv-left cv-glass">
                 <img src="../images/me3.jpg" alt="Portrait of Alex" class="cv-photo">
@@ -153,8 +175,7 @@
                 <h2 class="cv-personalia">Personalia</h2>
                 <div class="cv-row">
                     <span class="cv-label">Name</span>
-                    <span class="cv-value"><span class="cv-secret"
-                            data-field="name">[redacted]</span></span>
+                    <span class="cv-value"><span class="cv-secret" data-field="name"></span></span>
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">To go by</span>
@@ -166,8 +187,7 @@
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">Tel. Nr.</span>
-                    <span class="cv-value"><span class="cv-secret"
-                            data-field="phone">[redacted]</span></span>
+                    <span class="cv-value"><span class="cv-secret" data-field="phone"></span></span>
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">Email</span>
@@ -175,8 +195,7 @@
                 </div>
                 <div class="cv-row">
                     <span class="cv-label">Address</span>
-                    <span class="cv-value"><span class="cv-secret"
-                            data-field="address">[redacted]</span></span>
+                    <span class="cv-value"><span class="cv-secret" data-field="address"></span></span>
                 </div>
 
                 <h3 class="cv-subhead">Linguistic skills</h3>
@@ -295,10 +314,10 @@
 
     <script>
         (function () {
-            // The redacted fields are encrypted with AES-GCM. The decryption key
-            // is derived from the entered password with PBKDF2, so neither the
-            // password nor the personal details appear anywhere in this file.
-            // Changing the password requires re-encrypting CV_DATA below.
+            // The personal details are encrypted with AES-GCM. The decryption
+            // key is derived from the entered password with PBKDF2, so neither
+            // the password nor the personal details appear anywhere in this
+            // file. Changing the password requires re-encrypting CV_DATA below.
             const CV_SALT = '1SXDVdYmv/a9VwxU6NZAQw==';
             const CV_IV = 'hXCmPGB1yTrROEEl';
             const CV_ITERATIONS = 600000;
@@ -308,6 +327,13 @@
             const input = document.getElementById('cv-password');
             const button = document.getElementById('cv-unlock-btn');
             const status = document.getElementById('cv-lock-status');
+            const options = document.getElementById('cv-options');
+            const sheet = document.getElementById('cv-sheet');
+            const websiteButton = document.getElementById('cv-view-website');
+            const websiteOption = document.getElementById('cv-option-website');
+
+            // Decrypted details live in memory only, and only after unlocking.
+            let cvData = null;
 
             // Never show a pre-filled password when the page is opened:
             // clear browser autofill and restored form values, unless the
@@ -348,6 +374,16 @@
                 return JSON.parse(new TextDecoder().decode(plain));
             }
 
+            function fillSecrets() {
+                document.querySelectorAll('.cv-secret').forEach(function (el) {
+                    const value = cvData[el.getAttribute('data-field')];
+                    if (value) {
+                        el.textContent = value;
+                        el.classList.add('revealed');
+                    }
+                });
+            }
+
             form.addEventListener('submit', async function (event) {
                 event.preventDefault();
                 if (form.classList.contains('unlocked')) return;
@@ -363,20 +399,15 @@
                 status.className = 'cv-lock-status';
 
                 try {
-                    const data = await decryptData(input.value);
-                    document.querySelectorAll('.cv-secret').forEach(function (el) {
-                        const value = data[el.getAttribute('data-field')];
-                        if (value) {
-                            el.textContent = value;
-                            el.classList.add('revealed');
-                        }
-                    });
+                    cvData = await decryptData(input.value);
                     form.classList.add('unlocked');
                     input.disabled = true;
                     button.textContent = 'Unlocked';
-                    status.textContent = 'Password correct. All redacted fields are now visible.';
+                    status.textContent = 'Password correct. Choose how you want to view the CV.';
                     status.className = 'cv-lock-status success';
+                    options.hidden = false;
                 } catch (err) {
+                    cvData = null;
                     button.disabled = false;
                     status.textContent = 'Incorrect password, please try again.';
                     status.className = 'cv-lock-status error';
@@ -384,6 +415,23 @@
                     void form.offsetWidth; // restart the shake animation
                     form.classList.add('shake');
                     input.select();
+                }
+            });
+
+            // Toggle the on-page CV. Both options stay clickable, so the
+            // visitor can switch between the website view and the PDF.
+            websiteButton.addEventListener('click', function () {
+                if (!cvData) return;
+                if (sheet.hidden) {
+                    fillSecrets();
+                    sheet.hidden = false;
+                    websiteOption.classList.add('active');
+                    if (typeof sheet.scrollIntoView === 'function') {
+                        sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                } else {
+                    sheet.hidden = true;
+                    websiteOption.classList.remove('active');
                 }
             });
         })();
