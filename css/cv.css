@@ -38,20 +38,15 @@ body {
     color: #fafafa;
 }
 
-/* Shared glass material: the same recipe as the homepage cards and the
-   navbar in ambient.css. Only 30% opaque instead of the old 82%, so the
-   ambient light visibly blurs through the glass, with the same 1.5px blur
-   and saturation as the navbar. The gradient stays neutral white (no amber). */
+/* Shared glass material: the same tint, sheen, edge and 1.5px blur as the
+   navbar, footer and homepage cards, from the variables in ambient.css. */
 .cv-glass {
     position: relative;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
-    background-color: rgba(23, 23, 23, 0.30);
-    background-image: linear-gradient(135deg,
-            rgba(255, 255, 255, 0.055),
-            rgba(255, 255, 255, 0.012) 48%,
-            rgba(255, 255, 255, 0.005));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 45px rgba(0, 0, 0, 0.28);
+    background-color: var(--glass-tint, rgba(23, 23, 23, 0.30));
+    background-image: var(--glass-sheen, none);
+    box-shadow: var(--glass-edge, none);
     -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
     backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
 }

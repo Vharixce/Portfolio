@@ -10,6 +10,16 @@ body {
        drips, splash droplets, mobile menu, CV and decorative softening.
        Change the amount here only. */
     --glass-blur: 1.5px;
+    /* The rest of the one shared glass material. Navbar, footer and cards
+       all use these, so tint, sheen and edge cannot drift apart. The sheen
+       runs top to bottom and fades to nothing at the bottom edge, so the
+       drips under the navbar (tint only) join it without a visible seam. */
+    --glass-tint: rgba(23, 23, 23, 0.30);
+    --glass-sheen: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.05) 0%,
+            rgba(255, 255, 255, 0.012) 48%,
+            rgba(255, 255, 255, 0) 100%);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Lighter backdrop behind the navbar so the glass drips stay visible.
@@ -111,21 +121,29 @@ body > section > .container {
     z-index: 3;
 }
 
-/* Translucent surfaces let the ambient light blur through the glass. */
+/* One glass material for the navbar, the footer and every card: same tint,
+   sheen, edge, blur and opacity, and no border. Keep these selectors in this
+   one rule. "none" for border also overrides the cards' Tailwind border
+   classes; the box-shadow also overrides the nav's Tailwind shadow-md. */
+nav.fixed,
+#footer-container footer.bg-black,
+#projects .grid > div,
+#skills .grid > div,
+body > section .rounded-lg.overflow-hidden.shadow-lg {
+    opacity: 1;
+    border: none;
+    background-color: var(--glass-tint);
+    background-image: var(--glass-sheen);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
+    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
+}
+
 #projects .grid > div,
 #skills .grid > div,
 body > section .rounded-lg.overflow-hidden.shadow-lg {
     position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 16px;
-    background-color: rgba(23, 23, 23, 0.30);
-    background-image: linear-gradient(135deg,
-            rgba(255, 255, 255, 0.055),
-            rgba(255, 255, 255, 0.012) 48%,
-            rgba(202, 138, 4, 0.028));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 45px rgba(0, 0, 0, 0.28);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
 }
 
 body > section span[class*="bg-neutral-700"] {
@@ -134,19 +152,9 @@ body > section span[class*="bg-neutral-700"] {
     color: rgba(245, 245, 245, 0.82);
 }
 
-/* Navbar and footer share one exact glass recipe. Keep these selectors
-   together so their color, alpha, opacity, border, shadow and blur cannot
-   drift apart. "none" also overrides the nav's Tailwind shadow-md class. */
 nav.fixed,
 #footer-container footer.bg-black {
     color: #ffffff;
-    opacity: 1;
-    background-color: rgba(23, 23, 23, 0.30);
-    background-image: none;
-    border: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
 }
 
 nav.fixed a {
@@ -158,11 +166,13 @@ nav.fixed a:hover {
     text-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
 }
 
+/* The mobile menu sits inside the navbar, so the navbar's glass already
+   covers it. A second tint and blur on top made it darker than the navbar. */
 #mobile-menu {
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background-color: rgba(23, 23, 23, 0.30);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 #about img[alt="My pic"] {
@@ -289,7 +299,6 @@ nav.fixed a:hover {
 
 #projects .grid > div,
 #skills .grid > div {
-    border: none;
     transition: background-color 350ms ease, box-shadow 350ms ease, transform 300ms ease;
 }
 
@@ -503,7 +512,7 @@ a[class*="from-amber-600"]:focus-visible {
     position: absolute;
     top: 0;
     left: 0;
-    background-color: rgba(23, 23, 23, 0.30);
+    background-color: var(--glass-tint);
     -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
     backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
     pointer-events: none;
