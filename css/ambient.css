@@ -12,13 +12,17 @@ body {
     --glass-blur: 1.5px;
     /* The rest of the one shared glass material. Navbar, footer and cards
        all use these, so tint, sheen and edge cannot drift apart. The sheen
-       runs top to bottom and fades to nothing at the bottom edge, so the
-       drips under the navbar (tint only) join it without a visible seam. */
+       uses fixed pixel stops, not percentages: a percentage gradient
+       stretched over the tall footer and cards and lit up a far larger area
+       than on the navbar, which made the footer look like different glass.
+       Now every element gets the same 66px top sheen (the navbar's height),
+       which fades to nothing at the navbar's bottom edge, so the drips under
+       it (tint only) still join it without a visible seam. */
     --glass-tint: rgba(23, 23, 23, 0.30);
     --glass-sheen: linear-gradient(180deg,
-            rgba(255, 255, 255, 0.05) 0%,
-            rgba(255, 255, 255, 0.012) 48%,
-            rgba(255, 255, 255, 0) 100%);
+            rgba(255, 255, 255, 0.05) 0px,
+            rgba(255, 255, 255, 0.012) 32px,
+            rgba(255, 255, 255, 0) 66px);
     --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
