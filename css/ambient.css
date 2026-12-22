@@ -134,11 +134,16 @@ body > section span[class*="bg-neutral-700"] {
     color: rgba(245, 245, 245, 0.82);
 }
 
-nav.fixed {
+/* Navbar and footer share one exact glass recipe. Keep these selectors
+   together so their color, alpha, opacity, border, shadow and blur cannot
+   drift apart. "none" also overrides the nav's Tailwind shadow-md class. */
+nav.fixed,
+#footer-container footer.bg-black {
+    color: #ffffff;
+    opacity: 1;
     background-color: rgba(23, 23, 23, 0.30);
-    /* No shadow: it would fall on the drips below the navbar and make
-       them look darker than the navbar itself. "none" also overrides
-       the Tailwind shadow-md class present on the nav element. */
+    background-image: none;
+    border: none;
     box-shadow: none;
     -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
     backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
@@ -155,44 +160,6 @@ nav.fixed a:hover {
 
 #mobile-menu {
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background-color: rgba(23, 23, 23, 0.30);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
-}
-
-/* The footer sits at the end of the document, where the page normally has
-   no detailed content left to blur. Give it the same ambient light behind
-   the glass as the navbar so the shared 2px filter is actually visible.
-   This is a backdrop only: the footer keeps one filter, not a second blur. */
-#footer-container::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-        linear-gradient(112deg,
-            transparent 38%,
-            rgba(202, 138, 4, 0.12) 47%,
-            rgba(245, 245, 245, 0.045) 50%,
-            transparent 60%),
-        linear-gradient(180deg,
-            var(--top-backdrop) 0%,
-            transparent 100%);
-}
-
-/* Match the navbar's top backdrop when the Sun rays toggle is off. */
-html.ambient-rays-disabled #footer-container::before {
-    background: linear-gradient(180deg,
-        var(--top-backdrop) 0%,
-        transparent 100%);
-}
-
-#footer-container footer.bg-black {
-    /* Keep all footer content above the ambient backdrop. No outline:
-       same borderless glass and same single blur as the navbar. */
-    position: relative;
-    z-index: 1;
     background-color: rgba(23, 23, 23, 0.30);
     -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
     backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
