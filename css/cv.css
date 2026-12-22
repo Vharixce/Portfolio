@@ -6,12 +6,24 @@ body ::selection {
     background: rgba(255, 255, 255, 0.22);
 }
 
+/* Sticky footer: on short pages (before unlocking) the footer stays at the
+   bottom of the screen instead of floating in the middle. The fixed ambient
+   layers are out of flow, so they are not affected by the flex layout. */
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
 .cv-page {
     /* Above the ambient canvas (z-index 2), below the navbar (z-index 100),
        same as the content containers on the homepage. This puts the ambient
        effects BEHIND the panels, so the backdrop blur has something to blur. */
     position: relative;
     z-index: 3;
+    flex: 1 0 auto; /* grow to push the footer down on short pages */
+    width: 100%;
     max-width: 1060px;
     margin: 0 auto;
     padding: 120px 20px 60px;
@@ -52,6 +64,18 @@ body ::selection {
     gap: 12px 14px;
     padding: 14px 18px;
     margin-bottom: 26px;
+}
+
+/* Before unlocking, give the lock panel a bit more size so the locked page
+   does not look empty above the footer. */
+body:has(#cv-lock:not(.unlocked)) .cv-lock {
+    padding: 26px 22px;
+}
+
+body:has(#cv-lock:not(.unlocked)) .cv-lock input,
+body:has(#cv-lock:not(.unlocked)) .cv-unlock-btn {
+    padding-top: 12px;
+    padding-bottom: 12px;
 }
 
 .cv-lock-text {
