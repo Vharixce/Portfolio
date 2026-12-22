@@ -391,6 +391,7 @@
         topRays.style.display = visualEnabled.rays ? '' : 'none';
         rays.style.display = visualEnabled.rays ? '' : 'none';
         cursorGlow.style.display = visualEnabled.glow ? '' : 'none';
+        document.documentElement.classList.toggle('ambient-rays-disabled', !visualEnabled.rays);
     }
 
     function navbarEdgeY() {
