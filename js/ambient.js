@@ -426,15 +426,15 @@
         splashes = [];
     }
 
-    // A fast splash on the cursor: a few tiny glass droplets fan upward
-    // and outward, gravity pulls them back down, and they fade to
-    // opacity 0 within a fraction of a second.
+    // A fast, showy splash: a burst of small glass droplets fans out over
+    // the whole upper hemisphere, gravity pulls them back down, and they
+    // fade to opacity 0 within half a second.
     function spawnSplash(x, y) {
-        const count = 5 + Math.floor(Math.random() * 4);
+        const count = 9 + Math.floor(Math.random() * 5);
         for (let index = 0; index < count; index += 1) {
-            const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
-            const speed = 40 + Math.random() * 120;
-            const size = 1.5 + Math.random() * 2;
+            const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI;
+            const speed = 60 + Math.random() * 160;
+            const size = 2 + Math.random() * 3;
             const particle = {
                 x,
                 y,
@@ -442,7 +442,7 @@
                 vy: Math.sin(angle) * speed,
                 size,
                 age: 0,
-                lifetime: 0.22 + Math.random() * 0.18,
+                lifetime: 0.28 + Math.random() * 0.22,
                 el: document.createElement('div')
             };
             particle.el.className = 'ambient-drip ambient-splash-drop';
@@ -641,10 +641,13 @@
             if (pointerActive && drop.age > drop.growDuration + drop.neckDuration) {
                 const fall = fallPosition(drop, drop.age);
                 if (fall.f < 0.75) {
+                    const dropY = navbarEdgeY() + fall.offsetY + drop.size * 2;
                     const dx = fall.cx - cursorTargetX;
-                    const dy = navbarEdgeY() + fall.offsetY + drop.size * 2 - cursorTargetY;
+                    const dy = dropY - cursorTargetY;
                     if (dx * dx + dy * dy <= cursorSplashRadius * cursorSplashRadius) {
-                        spawnSplash(cursorTargetX, cursorTargetY);
+                        // The splash erupts where the drop ends: near the
+                        // cursor, but not snapped to its center.
+                        spawnSplash(fall.cx, dropY);
                         removeDropElements(drop);
                         raindrops.splice(index, 1);
                     }
