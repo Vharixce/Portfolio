@@ -496,6 +496,36 @@ function syncAmbientMenu() {
     updateNavLayer();
 }
 
+// Put every setting back to its default: clear the stored preferences, then
+// re-sync the menu controls and publish the defaults so the ambient layer
+// and the next page load follow along.
+function resetAmbientSettings() {
+    try {
+        Object.keys(visualPreferences).forEach((name) => {
+            window.localStorage.removeItem(visualPreferences[name].storageKey);
+        });
+        Object.keys(gridTrianglePreferences).forEach((name) => {
+            window.localStorage.removeItem(gridTrianglePreferences[name].storageKey);
+        });
+        window.localStorage.removeItem(topColorStorageKey);
+        window.localStorage.removeItem(glowColorStorageKey);
+    } catch (_) {
+        // The reset still applies when storage is unavailable.
+    }
+
+    Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, true));
+
+    Object.keys(gridTrianglePreferences).forEach((name) => {
+        gridTriangleValues[name] = gridTriangleDefault;
+        publishGridTrianglePreference(name);
+    });
+
+    activeTopColor = topColorDefault;
+    activeGlowColor = glowColorDefault;
+
+    syncAmbientMenu();
+}
+
 // Delegate navigation events because layout.html is loaded asynchronously.
 document.addEventListener('input', function (event) {
     if (!event.target || event.target.id !== 'ambient-color-hex') {
@@ -551,6 +581,13 @@ document.addEventListener('click', function (event) {
             ambientButton.setAttribute('aria-expanded', String(!settings.hidden));
         }
         updateNavLayer();
+        return;
+    }
+
+    const resetButton = event.target.closest('#ambient-reset-button');
+    if (resetButton) {
+        event.preventDefault();
+        resetAmbientSettings();
         return;
     }
 
