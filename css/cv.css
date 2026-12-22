@@ -3,7 +3,7 @@
    in ambient.css, including the same 2px blur. */
 
 body ::selection {
-    background: rgba(245, 158, 11, 0.35);
+    background: rgba(255, 255, 255, 0.22);
 }
 
 .cv-page {
@@ -73,8 +73,8 @@ body ::selection {
 }
 
 .cv-lock input:focus {
-    border-color: rgba(245, 158, 11, 0.55);
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
 }
 
 .cv-lock.unlocked input {
@@ -86,18 +86,18 @@ body ::selection {
     font: inherit;
     font-size: 14px;
     font-weight: 600;
-    color: #1c1917;
-    background: linear-gradient(135deg, #d97706, #fbbf24);
+    color: #171717;
+    background: #f5f5f5;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+    transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
 }
 
 .cv-unlock-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
-    filter: brightness(1.05);
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .cv-unlock-btn:disabled {
@@ -132,16 +132,19 @@ body ::selection {
     80% { transform: translateX(5px); }
 }
 
-/* Two-column sheet: personalia left, education/work right. */
+/* Two-column sheet: personalia left, education/work right.
+   No gaps between the sections: they form one continuous sheet,
+   with only the outer corners rounded. */
 .cv-sheet {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-    gap: 22px;
-    align-items: start;
+    gap: 0;
+    align-items: stretch;
 }
 
-.cv-left {
+.cv-sheet .cv-left {
     padding: 26px 24px 30px;
+    border-radius: 14px 0 0 14px;
 }
 
 .cv-photo {
@@ -191,9 +194,9 @@ body ::selection {
     overflow-wrap: anywhere;
 }
 
-/* Redacted fields: amber placeholder until the correct password is entered. */
+/* Redacted fields: light placeholder until the correct password is entered. */
 .cv-secret {
-    color: #fbbf24;
+    color: #e5e5e5;
     font-weight: 600;
     letter-spacing: 0.06em;
     transition: color 300ms ease;
@@ -208,15 +211,28 @@ body ::selection {
 .cv-right {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 0;
     min-width: 0;
+    margin-left: -1px; /* collapse the shared border with the left panel */
 }
 
 .cv-panel {
     overflow: hidden;
 }
 
-/* Amber glass header bars replacing the dark navy bars of the example. */
+.cv-right .cv-panel:first-child {
+    border-radius: 0 14px 0 0;
+}
+
+.cv-right .cv-panel:last-child {
+    border-radius: 0 0 14px 0;
+}
+
+.cv-right .cv-panel + .cv-panel {
+    margin-top: -1px; /* collapse the shared border between panels */
+}
+
+/* Light glass header bars replacing the dark navy bars of the example. */
 .cv-bar {
     margin: 0;
     padding: 13px 18px;
@@ -225,10 +241,10 @@ body ::selection {
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #fbbf24;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.08));
-    border-bottom: 1px solid rgba(245, 158, 11, 0.35);
-    text-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+    color: #f5f5f5;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
 }
 
 .cv-panel-body {
@@ -281,8 +297,8 @@ body ::selection {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #fbbf24;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
 }
 
 .cv-group-content strong {
@@ -329,8 +345,8 @@ body ::selection {
 .cv-back-link:hover {
     transform: translateY(-4px);
     background: #404040;
-    border-color: rgba(245, 158, 11, 0.4);
-    color: #fbbf24;
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
 }
 
 @media (max-width: 820px) {
@@ -344,6 +360,23 @@ body ::selection {
 
     .cv-sheet {
         grid-template-columns: 1fr;
+    }
+
+    .cv-sheet .cv-left {
+        border-radius: 14px 14px 0 0;
+    }
+
+    .cv-right {
+        margin-left: 0;
+        margin-top: -1px;
+    }
+
+    .cv-right .cv-panel:first-child {
+        border-radius: 0;
+    }
+
+    .cv-right .cv-panel:last-child {
+        border-radius: 0 0 14px 14px;
     }
 
     .cv-group,
