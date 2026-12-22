@@ -139,6 +139,7 @@
                 <span>Some fields are redacted. Enter the password to reveal them.</span>
             </div>
             <input type="password" id="cv-password" placeholder="Password"
+                autocomplete="new-password"
                 aria-label="Password to reveal the redacted CV fields">
             <button type="submit" id="cv-unlock-btn" class="cv-unlock-btn">Unlock</button>
             <p id="cv-lock-status" class="cv-lock-status" role="status" aria-live="polite"></p>
@@ -308,6 +309,20 @@
             const input = document.getElementById('cv-password');
             const button = document.getElementById('cv-unlock-btn');
             const status = document.getElementById('cv-lock-status');
+
+            // Never show a pre-filled password when the page is opened:
+            // clear browser autofill and restored form values, unless the
+            // visitor is already typing or the CV is already unlocked.
+            function clearPrefilledPassword() {
+                if (form.classList.contains('unlocked')) return;
+                if (document.activeElement === input) return;
+                input.value = '';
+            }
+            clearPrefilledPassword();
+            window.addEventListener('pageshow', clearPrefilledPassword);
+            window.addEventListener('load', function () {
+                setTimeout(clearPrefilledPassword, 300);
+            });
 
             function base64ToBytes(base64) {
                 const binary = atob(base64);
