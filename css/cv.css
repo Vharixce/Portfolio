@@ -1,6 +1,6 @@
 /* CV page in the homepage glass style.
    Linked only from skills/CV.html. The glass recipe matches the navbar
-   in ambient.css, including the same 2px blur. */
+   in ambient.css, including the same 1.5px blur. */
 
 body ::selection {
     background: rgba(255, 255, 255, 0.22);
@@ -40,7 +40,7 @@ body {
 
 /* Shared glass material: the same recipe as the homepage cards and the
    navbar in ambient.css. Only 30% opaque instead of the old 82%, so the
-   ambient light visibly blurs through the glass, with the same 2px blur
+   ambient light visibly blurs through the glass, with the same 1.5px blur
    and saturation as the navbar. The gradient stays neutral white (no amber). */
 .cv-glass {
     position: relative;
@@ -52,8 +52,8 @@ body {
             rgba(255, 255, 255, 0.012) 48%,
             rgba(255, 255, 255, 0.005));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 45px rgba(0, 0, 0, 0.28);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
+    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
 }
 
 /* Password bar above the CV sheet. */
@@ -131,8 +131,8 @@ body:has(#cv-lock:not(.unlocked)) .cv-unlock-btn {
             rgba(255, 255, 255, 0.005));
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
-    -webkit-backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur, 2px)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
+    backdrop-filter: blur(var(--glass-blur, 1.5px)) saturate(135%);
     transition: transform 200ms ease, border-color 200ms ease, background-color 200ms ease;
 }
 
