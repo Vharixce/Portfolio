@@ -155,14 +155,14 @@
                     <span class="cv-option-sub">Show the CV on this page</span>
                 </button>
             </div>
-            <div class="cv-option cv-glass">
-                <a class="cv-option-hit" href="../files/cv.pdf" target="_blank" rel="noopener">
-                    <img src="../images/cv-pdf-preview.svg" alt="Small preview of the PDF CV"
+            <div id="cv-option-pdf" class="cv-option cv-glass cv-option-disabled">
+                <a id="cv-view-pdf" class="cv-option-hit" target="_blank" rel="noopener">
+                    <img src="../images/cv-pdf-preview.png" alt="Small blurred preview of the PDF CV"
                         class="cv-option-preview">
                     <span class="cv-option-title">View / download PDF</span>
-                    <span class="cv-option-sub">Open the PDF in a new tab</span>
+                    <span id="cv-pdf-sub" class="cv-option-sub">Preparing PDF...</span>
                 </a>
-                <a class="cv-option-download" href="../files/cv.pdf" download>Download PDF</a>
+                <a id="cv-download-pdf" class="cv-option-download" download="CV.pdf">Download PDF</a>
             </div>
         </div>
 
@@ -331,6 +331,10 @@
             const sheet = document.getElementById('cv-sheet');
             const websiteButton = document.getElementById('cv-view-website');
             const websiteOption = document.getElementById('cv-option-website');
+            const pdfOption = document.getElementById('cv-option-pdf');
+            const pdfSub = document.getElementById('cv-pdf-sub');
+            const viewPdfLink = document.getElementById('cv-view-pdf');
+            const downloadPdfLink = document.getElementById('cv-download-pdf');
 
             // Decrypted details live in memory only, and only after unlocking.
             let cvData = null;
@@ -356,22 +360,130 @@
                 return bytes;
             }
 
-            async function decryptData(password) {
+            async function deriveKey(password) {
                 const encoder = new TextEncoder();
                 const baseKey = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
-                const key = await crypto.subtle.deriveKey(
+                return crypto.subtle.deriveKey(
                     { name: 'PBKDF2', salt: base64ToBytes(CV_SALT), iterations: CV_ITERATIONS, hash: 'SHA-256' },
                     baseKey,
                     { name: 'AES-GCM', length: 256 },
                     false,
                     ['decrypt']
                 );
+            }
+
+            async function decryptText(key, ivB64, dataB64) {
                 const plain = await crypto.subtle.decrypt(
-                    { name: 'AES-GCM', iv: base64ToBytes(CV_IV) },
+                    { name: 'AES-GCM', iv: base64ToBytes(ivB64) },
                     key,
-                    base64ToBytes(CV_DATA)
+                    base64ToBytes(dataB64)
                 );
-                return JSON.parse(new TextDecoder().decode(plain));
+                return new TextDecoder().decode(plain);
+            }
+
+            // Builds a one-page PDF containing the given JPEG image, fitted on A4.
+            function buildPdfFromJpeg(jpegBytes, imgWidth, imgHeight) {
+                const A4_W = 595.28;
+                const A4_H = 841.89;
+                const scale = Math.min(A4_W / imgWidth, A4_H / imgHeight);
+                const w = (imgWidth * scale).toFixed(2);
+                const h = (imgHeight * scale).toFixed(2);
+
+                const encoder = new TextEncoder();
+                const parts = [];
+                const offsets = [];
+                let length = 0;
+
+                function push(data) {
+                    const bytes = typeof data === 'string' ? encoder.encode(data) : data;
+                    parts.push(bytes);
+                    length += bytes.length;
+                }
+                function beginObj(n) {
+                    offsets[n] = length;
+                    push(n + ' 0 obj\n');
+                }
+
+                push('%PDF-1.4\n');
+                beginObj(1);
+                push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+                beginObj(2);
+                push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+                beginObj(3);
+                push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + w + ' ' + h + '] ' +
+                    '/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+                beginObj(4);
+                push('<< /Type /XObject /Subtype /Image /Width ' + imgWidth + ' /Height ' + imgHeight +
+                    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+                    jpegBytes.length + ' >>\nstream\n');
+                push(jpegBytes);
+                push('\nendstream\nendobj\n');
+                beginObj(5);
+                const content = 'q\n' + w + ' 0 0 ' + h + ' 0 0 cm\n/Im0 Do\nQ\n';
+                push('<< /Length ' + encoder.encode(content).length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+
+                const xrefPos = length;
+                push('xref\n0 6\n0000000000 65535 f \n');
+                for (let n = 1; n <= 5; n++) {
+                    push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
+                }
+                push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+                const out = new Uint8Array(length);
+                let pos = 0;
+                parts.forEach(function (p) { out.set(p, pos); pos += p.length; });
+                return out;
+            }
+
+            function pdfFailed() {
+                pdfSub.textContent = 'PDF could not be loaded';
+                status.textContent = 'The PDF could not be loaded. Please try again later.';
+                status.className = 'cv-lock-status error';
+            }
+
+            // Fetches and decrypts the CV image, then prepares the PDF blob URL
+            // for the view and download links. Runs after a successful unlock.
+            function preparePdf(key) {
+                fetch('../files/cv-encrypted.json')
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('fetch failed');
+                        return res.json();
+                    })
+                    .then(function (pkg) {
+                        if (pkg.salt !== CV_SALT || pkg.iterations !== CV_ITERATIONS) {
+                            throw new Error('key mismatch');
+                        }
+                        return decryptText(key, pkg.iv, pkg.ciphertext).then(JSON.parse);
+                    })
+                    .then(function (file) {
+                        const imageBlob = new Blob([base64ToBytes(file.data)], { type: file.mimeType });
+                        const imageUrl = URL.createObjectURL(imageBlob);
+                        const img = new Image();
+                        img.onload = function () {
+                            try {
+                                const maxWidth = 1600;
+                                const scale = Math.min(1, maxWidth / img.naturalWidth);
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.round(img.naturalWidth * scale);
+                                canvas.height = Math.round(img.naturalHeight * scale);
+                                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                                const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                                const jpegBytes = base64ToBytes(dataUrl.split(',')[1]);
+                                const pdfBytes = buildPdfFromJpeg(jpegBytes, canvas.width, canvas.height);
+                                const pdfUrl = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+                                viewPdfLink.href = pdfUrl;
+                                downloadPdfLink.href = pdfUrl;
+                                pdfOption.classList.remove('cv-option-disabled');
+                                pdfSub.textContent = 'Open the PDF in a new tab';
+                                URL.revokeObjectURL(imageUrl);
+                            } catch (err) {
+                                pdfFailed();
+                            }
+                        };
+                        img.onerror = pdfFailed;
+                        img.src = imageUrl;
+                    })
+                    .catch(pdfFailed);
             }
 
             function fillSecrets() {
@@ -399,13 +511,15 @@
                 status.className = 'cv-lock-status';
 
                 try {
-                    cvData = await decryptData(input.value);
+                    const key = await deriveKey(input.value);
+                    cvData = JSON.parse(await decryptText(key, CV_IV, CV_DATA));
                     form.classList.add('unlocked');
                     input.disabled = true;
                     button.textContent = 'Unlocked';
                     status.textContent = 'Password correct. Choose how you want to view the CV.';
                     status.className = 'cv-lock-status success';
                     options.hidden = false;
+                    preparePdf(key);
                 } catch (err) {
                     cvData = null;
                     button.disabled = false;
