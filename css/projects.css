@@ -2,13 +2,18 @@
    Linked only from projects/*.html. Rules are scoped under `body` so they
    win over the Tailwind CDN utilities regardless of stylesheet order. */
 
-/* Main content card: the homepage card recipe (neutral-900 panel,
-   neutral-500 border, soft shadow, lift on hover). */
+/* Main content card: soft shadow and lift on hover, without an outline. */
 body div.rounded-lg.overflow-hidden.shadow-lg {
     background-color: #171717; /* neutral-900 */
-    border: 1px solid #737373; /* neutral-500 */
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
     transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+/* No outline around the card content either. The ambient glass rule sets a
+   border on these cards with equal specificity but loads later, so this
+   selector is deliberately more specific to win. */
+body > section div.rounded-lg.overflow-hidden.shadow-lg {
+    border: none;
 }
 
 body div.rounded-lg.overflow-hidden.shadow-lg:hover {
@@ -16,9 +21,9 @@ body div.rounded-lg.overflow-hidden.shadow-lg:hover {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
 }
 
-/* Media frames: the same subtle light border the glass navbar uses. */
+/* No outline around media (images, iframes) in the project windows. */
 body .border-neutral-600 {
-    border-color: rgba(255, 255, 255, 0.14);
+    border: none;
 }
 
 /* Media column (left side of the split layout on every project page).
@@ -30,10 +35,7 @@ body .p-0.pr-12 {
     padding-left: 3rem; /* matches pr-12 (3rem) */
 }
 
-/* Secondary buttons: the homepage shows a visible neutral-600 border. */
-body a.bg-neutral-800 {
-    border: 1px solid #525252; /* neutral-600 */
-}
+
 
 /* Hero titles at the same scale as the homepage hero (text-5xl). */
 body h1.tracking-in-expand {
