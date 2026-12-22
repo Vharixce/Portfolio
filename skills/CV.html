@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CV Alexander Menschaart</title>
+    <title>Curriculum Vitae - Alex</title>
     <!-- Include Tailwind CSS from CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,137 +121,159 @@
                 opacity: 1
             }
         }
-
     </style>
 
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/cv.css">
 </head>
 
-<body class="font-sans bg-light text-dark">
+<body class="text-neutral-100 bg-neutral-950">
     <div id="nav-container"></div>
-    <!-- Navigation -->
 
+    <main class="cv-page">
+        <h1 class="cv-title tracking-in-expand">Curriculum Vitae</h1>
 
-    <!-- CV Section -->
-    <section class="py-20 bg-[#f9f9f9] pt-32">
-        <div class="container mx-auto px-4">
-            <h2 ID="home" class="text-4xl text-center mb-12"><span class="font-bold">Curriculum Vitae - </span>Alexander
-                Menschaart</h2>
-            <div class="bg-[#f2f2f2] rounded-lg overflow-hidden shadow hover:shadow-xl transition-shadow p-6">
-
-                <!-- Personal Information -->
-                <div class="mb-8">
-                    <h3 class="text-2xl font-semibold mb-4">Personal Information</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><span class="font-bold">Name:</span> Vito Alexander Menschaart</li>
-                        <li><span class="font-bold">Goes by:</span> Alex</li>
-                        <li><span class="font-bold">Date of Birth:</span> 05/02/1999</li>
-                        <li><span class="font-bold">Place of Birth:</span> The Hague, Netherlands</li>
-                        <li><span class="font-bold">Email:</span> 6fpersonal@pm.me</li>
-                        <li><span class="font-bold">Phone:</span> +31 (0) [private]</li>
-                        <li><span class="font-bold">Address:</span> The Hague</li>
-                    </ul>
-                </div>
-
-
-
-                <!-- Linguistic Skills -->
-                <div class="mb-8">
-                    <h3 class="text-2xl font-semibold mb-4">Linguistic Skills</h3>
-                    <ul class="list-disc list-inside space-y-2 text-sm">
-                        <li>English – Fluent</li>
-                        <li>Dutch – Fluent</li>
-                        <li>French – Moderate</li>
-                        <li>German – Weak</li>
-                    </ul>
-                </div>
-
-
-                <!-- Education -->
-                <div class="mb-8">
-                    <h3 class="text-2xl font-semibold mb-4">Education</h3>
-                    <ul class="list-disc list-inside space-y-2 text-sm">
-                        <li><span class="font-semibold">HAVO, N&amp;T Profile</span>, Vrijzinnig Christelijk Lyceum</li>
-                        <li><span class="font-semibold">ROC Mondriaan</span></li>
-                        <li><span class="font-semibold">Technical Physics</span>, The Hague University of Applies
-                            Sciences Delft (2019–2020)</li>
-                        <li><span class="font-semibold">IT – Network &amp; Systems Engineering</span>, The Hague
-                            University of Applies Sciences (2020–2022)</li>
-                        <li><span class="font-semibold">Creative Media &amp; Game Technologies</span>, University of
-                            Applied Sciences Rotterdam (2023–Present)</li>
-
-
-                    </ul>
-                </div>
-
-                <!-- Work Experience -->
-                <div class="mb-4">
-                    <h3 class="text-2xl font-semibold mb-4">Work Experience</h3>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Cashier</h4>
-                        <p class="text-sm text-gray-600">Supermarket Albert Heijn (09/2017 – 08/2019)</p>
-                    </div>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Serving &amp; Barman Assistant</h4>
-                        <p class="text-sm text-gray-600">Beachclub Zanzibar (06/2020 – 07/2020)</p>
-                    </div>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Assistant Manager</h4>
-                        <p class="text-sm text-gray-600">Drugstore Vitatheek (07/2022 – 08/2023)</p>
-                        <ul class="list-disc list-inside text-sm space-y-1 mt-2">
-                            <li>Ordering medicine and stock management</li>
-                            <li>Customer contact: in-person, telephone &amp; e-mail</li>
-                            <li>Managing staff and schedules</li>
-
-                        </ul>
-                    </div>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Cashier</h4>
-                        <p class="text-sm text-gray-600">Homeware store Dille &amp; Kamille (09/2024 – 01/2025)</p>
-                    </div>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Unreal Engine Developer at Goldviz (VR/3D studio)</h4>
-                        <p class="text-sm text-gray-600">Fulltime internship at Goldviz, developing an educational VR application for the UMC</p>
-                        <ul class="list-disc list-inside text-sm space-y-1 mt-2">
-                            <li>From the ground up programming an educational 3D anatomical VR experience</li>
-                            <li>User testing with hundreds of students</li>
-                            <li>Working in a closely knit team</li>
-                        </ul>
-                    </div>
-
-                    <div class="mb-6">
-                        <h4 class="font-semibold">Cashier</h4>
-                        <p class="text-sm text-gray-600">Household goods store Blokker (02/2026 – 08/2026)</p>
-                    </div>
-
-
-
-                </div>
-
-
-
+        <!-- Password gate for the redacted fields -->
+        <form id="cv-lock" class="cv-lock cv-glass" autocomplete="off">
+            <div class="cv-lock-text">
+                <strong>Protected details</strong>
+                <span>Some fields are redacted. Enter the password to reveal them.</span>
             </div>
-            <div class="flex justify-center pt-5 ">
-                <a href="../index.html#projects"
-                    class="inline-block bg-neutral-800 hover:bg-neutral-700  border-neutral-600 text-neutral-100 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1">
-                    ← Back to All Projects
-                </a>
+            <input type="password" id="cv-password" placeholder="Password"
+                aria-label="Password to reveal the redacted CV fields">
+            <button type="submit" id="cv-unlock-btn" class="cv-unlock-btn">Unlock</button>
+            <p id="cv-lock-status" class="cv-lock-status" role="status" aria-live="polite"></p>
+        </form>
 
+        <div class="cv-sheet">
+            <!-- Left column: photo and personalia -->
+            <aside class="cv-left cv-glass">
+                <img src="../images/me3.jpg" alt="Portrait of Alex" class="cv-photo">
+
+                <h2 class="cv-personalia">Personalia</h2>
+                <div class="cv-row">
+                    <span class="cv-label">Name</span>
+                    <span class="cv-value"><span class="cv-secret"
+                            data-real="Vito Alexander Menschaart">[redacted]</span></span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">To go by</span>
+                    <span class="cv-value">Alex</span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">Date of birth</span>
+                    <span class="cv-value">05/02/1999</span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">Tel. Nr.</span>
+                    <span class="cv-value"><span class="cv-secret"
+                            data-real="0617146099">[redacted]</span></span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">Email</span>
+                    <span class="cv-value"><span class="cv-secret"
+                            data-real="6fpersonal@pm.me">[redacted]</span></span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">Address</span>
+                    <span class="cv-value"><span class="cv-secret"
+                            data-real="Zuiderparklaan, The Hague">[redacted]</span></span>
+                </div>
+
+                <h3 class="cv-subhead">Linguistic skills</h3>
+                <div class="cv-row">
+                    <span class="cv-label">English</span>
+                    <span class="cv-value">Fluent</span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">Dutch</span>
+                    <span class="cv-value">Native</span>
+                </div>
+                <div class="cv-row">
+                    <span class="cv-label">French</span>
+                    <span class="cv-value">Intermediate</span>
+                </div>
+            </aside>
+
+            <!-- Right column: education and work experience -->
+            <div class="cv-right">
+                <section class="cv-panel cv-glass">
+                    <h2 class="cv-bar">Education</h2>
+                    <div class="cv-panel-body">
+                        <div class="cv-group">
+                            <div class="cv-group-label">Educational path - HAVO</div>
+                            <ul class="cv-group-content">
+                                <li>De vrije school</li>
+                                <li>Vrijzinnig Christelijk Lyceum</li>
+                                <li>ROC Mondriaan</li>
+                            </ul>
+                        </div>
+                        <div class="cv-group">
+                            <div class="cv-group-label">University of applied sciences studies</div>
+                            <ul class="cv-group-content">
+                                <li>
+                                    <strong>Technical Physics (2019-2020)</strong>
+                                    <span>The Hague university of applied sciences, Delft</span>
+                                </li>
+                                <li>
+                                    <strong>IT - Network &amp; Systems Engineering (2020-2022)</strong>
+                                    <span>The Hague university of applied sciences, The Hague</span>
+                                </li>
+                                <li>
+                                    <strong>Creative Media &amp; Game Technologies (2023-2027)</strong>
+                                    <span>Rotterdam university of applied sciences, Rotterdam</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="cv-panel cv-glass">
+                    <h2 class="cv-bar">Work experience</h2>
+                    <div class="cv-panel-body">
+                        <div class="cv-job">
+                            <div class="cv-job-org">Beachclub Zanzibar</div>
+                            <div class="cv-job-role">Serving and bartender assistant
+                                <span class="cv-period">(6/2020-7/2020)</span>
+                            </div>
+                        </div>
+                        <div class="cv-job">
+                            <div class="cv-job-org">Drugstore Vitatheek</div>
+                            <div class="cv-job-role">Assistant manager, stock management, managing staff, customer
+                                support: in person, telephonic &amp; by email
+                                <span class="cv-period">(7/2022-8/2023)</span>
+                            </div>
+                        </div>
+                        <div class="cv-job">
+                            <div class="cv-job-org">Homeware store Dille &amp; Kamille</div>
+                            <div class="cv-job-role">Cashier
+                                <span class="cv-period">(5/2024-1/2025)</span>
+                            </div>
+                        </div>
+                        <div class="cv-job">
+                            <div class="cv-job-org">Goldviz (VR/3D studio)</div>
+                            <div class="cv-job-role">Fulltime intern - VR anatomy software for UMC, user testing, UX
+                                design, developing in C++, Unreal Engine
+                                <span class="cv-period">(9/2025-12/2025)</span>
+                            </div>
+                        </div>
+                        <div class="cv-job">
+                            <div class="cv-job-org">Household goods store Blokker</div>
+                            <div class="cv-job-role">Cashier
+                                <span class="cv-period">(2/2026-8/2026)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
-    </section>
 
-
-
+        <div class="cv-back">
+            <a href="../index.html#projects" class="cv-back-link">&larr; Back to All Projects</a>
+        </div>
+    </main>
 
     <!-- Footer -->
     <div id="footer-container"></div>
-
 
     <script>
         async function loadLayout() {
@@ -271,6 +293,43 @@
         loadLayout();
     </script>
 
+    <script>
+        (function () {
+            // The password that reveals the redacted fields. Change this
+            // value to set a different password.
+            const CV_PASSWORD = 'AmberGlass#2026';
+
+            const form = document.getElementById('cv-lock');
+            const input = document.getElementById('cv-password');
+            const button = document.getElementById('cv-unlock-btn');
+            const status = document.getElementById('cv-lock-status');
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (form.classList.contains('unlocked')) return;
+
+                if (input.value === CV_PASSWORD) {
+                    document.querySelectorAll('.cv-secret').forEach(function (el) {
+                        el.textContent = el.getAttribute('data-real');
+                        el.classList.add('revealed');
+                    });
+                    form.classList.add('unlocked');
+                    input.disabled = true;
+                    button.disabled = true;
+                    button.textContent = 'Unlocked';
+                    status.textContent = 'Password correct. All redacted fields are now visible.';
+                    status.className = 'cv-lock-status success';
+                } else {
+                    status.textContent = 'Incorrect password, please try again.';
+                    status.className = 'cv-lock-status error';
+                    form.classList.remove('shake');
+                    void form.offsetWidth; // restart the shake animation
+                    form.classList.add('shake');
+                    input.select();
+                }
+            });
+        })();
+    </script>
 
     <script src="../js/script.js"></script>
 </body>

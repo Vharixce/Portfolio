@@ -1,0 +1,370 @@
+/* CV page in the homepage glass style.
+   Linked only from skills/CV.html. The glass recipe matches the navbar
+   settings panel in ambient.css, with a lighter blur as requested. */
+
+body ::selection {
+    background: rgba(245, 158, 11, 0.35);
+}
+
+.cv-page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 120px 20px 60px;
+}
+
+.cv-title {
+    margin: 0 0 26px;
+    text-align: center;
+    font-size: 2.6rem;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #fafafa;
+}
+
+/* Shared glass material: same gradient, border and shadow as the
+   navbar dropdowns, with a subtle 10px blur. */
+.cv-glass {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.82), rgba(5, 5, 5, 0.64));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 45px rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* Password bar above the CV sheet. */
+.cv-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 14px 18px;
+    margin-bottom: 26px;
+}
+
+.cv-lock-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-right: auto;
+}
+
+.cv-lock-text strong {
+    font-size: 15px;
+    color: #f5f5f5;
+}
+
+.cv-lock-text span {
+    font-size: 12.5px;
+    color: #a3a3a3;
+}
+
+.cv-lock input {
+    min-width: 200px;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: #f5f5f5;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.cv-lock input:focus {
+    border-color: rgba(245, 158, 11, 0.55);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.cv-lock.unlocked input {
+    opacity: 0.45;
+}
+
+.cv-unlock-btn {
+    padding: 9px 22px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1c1917;
+    background: linear-gradient(135deg, #d97706, #fbbf24);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.cv-unlock-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+    filter: brightness(1.05);
+}
+
+.cv-unlock-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.cv-lock-status {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: 1em;
+    font-size: 13px;
+}
+
+.cv-lock-status.error {
+    color: #fca5a5;
+}
+
+.cv-lock-status.success {
+    color: #86efac;
+}
+
+.cv-lock.shake {
+    animation: cv-shake 400ms ease;
+}
+
+@keyframes cv-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+/* Two-column sheet: personalia left, education/work right. */
+.cv-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.cv-left {
+    padding: 26px 24px 30px;
+}
+
+.cv-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.cv-personalia {
+    margin: 22px 0 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-style: italic;
+    color: #fafafa;
+}
+
+.cv-subhead {
+    margin: 24px 0 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #e5e5e5;
+}
+
+.cv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 6px 0;
+    font-size: 14.5px;
+}
+
+.cv-label {
+    flex-shrink: 0;
+    color: #a3a3a3;
+}
+
+.cv-value {
+    text-align: right;
+    font-weight: 500;
+    color: #f5f5f5;
+    overflow-wrap: anywhere;
+}
+
+/* Redacted fields: amber placeholder until the correct password is entered. */
+.cv-secret {
+    color: #fbbf24;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    transition: color 300ms ease;
+}
+
+.cv-secret.revealed {
+    color: inherit;
+    font-weight: inherit;
+    letter-spacing: normal;
+}
+
+.cv-right {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.cv-panel {
+    overflow: hidden;
+}
+
+/* Amber glass header bars replacing the dark navy bars of the example. */
+.cv-bar {
+    margin: 0;
+    padding: 13px 18px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fbbf24;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.08));
+    border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+    text-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+}
+
+.cv-panel-body {
+    padding: 8px 22px 14px;
+}
+
+.cv-group,
+.cv-job {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 18px;
+    padding: 16px 0;
+}
+
+.cv-group + .cv-group,
+.cv-job + .cv-job {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cv-group-label,
+.cv-job-org {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #d4d4d4;
+}
+
+.cv-group-content {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cv-group-content li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 14px;
+    font-size: 14.5px;
+    color: #f5f5f5;
+}
+
+.cv-group-content li:last-child {
+    margin-bottom: 0;
+}
+
+.cv-group-content li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+.cv-group-content strong {
+    display: block;
+    font-weight: 600;
+}
+
+.cv-group-content li span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    color: #a3a3a3;
+}
+
+.cv-job-role {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #f5f5f5;
+}
+
+.cv-period {
+    color: #a3a3a3;
+    white-space: nowrap;
+}
+
+.cv-back {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.cv-back-link {
+    display: inline-block;
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #f5f5f5;
+    text-decoration: none;
+    background: rgba(38, 38, 38, 0.6);
+    border: 1px solid #525252;
+    border-radius: 8px;
+    transition: transform 300ms ease, background 300ms ease, border-color 300ms ease, color 300ms ease;
+}
+
+.cv-back-link:hover {
+    transform: translateY(-4px);
+    background: #404040;
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fbbf24;
+}
+
+@media (max-width: 820px) {
+    .cv-page {
+        padding-top: 100px;
+    }
+
+    .cv-title {
+        font-size: 2rem;
+    }
+
+    .cv-sheet {
+        grid-template-columns: 1fr;
+    }
+
+    .cv-group,
+    .cv-job {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .cv-lock input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cv-lock.shake {
+        animation: none;
+    }
+
+    .cv-back-link,
+    .cv-unlock-btn {
+        transition: none;
+    }
+}
