@@ -7,6 +7,11 @@ body ::selection {
 }
 
 .cv-page {
+    /* Above the ambient canvas (z-index 2), below the navbar (z-index 100),
+       same as the content containers on the homepage. This puts the ambient
+       effects BEHIND the panels, so the backdrop blur has something to blur. */
+    position: relative;
+    z-index: 3;
     max-width: 1060px;
     margin: 0 auto;
     padding: 120px 20px 60px;
@@ -21,13 +26,20 @@ body ::selection {
     color: #fafafa;
 }
 
-/* Shared glass material: same gradient, border, shadow and 2px blur
-   as the navbar, so every panel on the CV matches it. */
+/* Shared glass material: the same recipe as the homepage cards and the
+   navbar in ambient.css. Only 30% opaque instead of the old 82%, so the
+   ambient light visibly blurs through the glass, with the same 2px blur
+   and saturation as the navbar. The gradient stays neutral white (no amber). */
 .cv-glass {
+    position: relative;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
-    background: linear-gradient(135deg, rgba(20, 20, 20, 0.82), rgba(5, 5, 5, 0.64));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 45px rgba(0, 0, 0, 0.38);
+    background-color: rgba(23, 23, 23, 0.30);
+    background-image: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.055),
+            rgba(255, 255, 255, 0.012) 48%,
+            rgba(255, 255, 255, 0.005));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 45px rgba(0, 0, 0, 0.28);
     -webkit-backdrop-filter: blur(2px) saturate(135%);
     backdrop-filter: blur(2px) saturate(135%);
 }
