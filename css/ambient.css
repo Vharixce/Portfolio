@@ -505,6 +505,12 @@ a[class*="from-amber-600"]:focus-visible {
     will-change: transform, opacity, clip-path;
 }
 
+/* Splash droplets share the drip glass: tiny circles that fly out from
+   the impact point and fade to opacity 0 within a fraction of a second. */
+.ambient-splash-drop {
+    border-radius: 50%;
+}
+
 body.ambient-nav-open #nav-container {
     z-index: 102;
 }

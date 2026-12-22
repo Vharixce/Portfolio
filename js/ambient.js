@@ -3,11 +3,15 @@
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const rainStorageKey = 'portfolio-reverse-rain';
-    // CSS pixels: 1cm = 96 / 2.54px.
-    const navbarDropSpread = 0.5 * 96 / 2.54;
-    const navbarHoverMargin = navbarDropSpread;
+    // CSS pixels: 1cm = 96 / 2.54px. Drops form within 0.75cm of the
+    // pointer x; the hover activation margin stays at 0.5cm.
+    const navbarDropSpread = 0.75 * 96 / 2.54;
+    const navbarHoverMargin = 0.5 * 96 / 2.54;
     const navbarHoverBottomMargin = 5 * 96 / 2.54;
     const navbarDropCooldown = 1.25;
+    // A falling drop splashes on the cursor within this radius (0.6cm).
+    const cursorSplashRadius = 0.6 * 96 / 2.54;
+    const splashGravity = 1200;
     const ambientScriptElement = document.currentScript || document.querySelector('script[data-ambient]');
     const featherSvgUrl = ambientScriptElement && ambientScriptElement.src
         ? new URL('../images/feather.svg', ambientScriptElement.src).href
@@ -66,6 +70,7 @@
     let ambientTime = 0;
     let rayCountdown = 7 + Math.random() * 7;
     let raindrops = [];
+    let splashes = [];
     let rainCountdown = 0.35;
     let rainEnabled = true;
     let navbarHovered = false;
@@ -178,6 +183,7 @@
 
         syncTopBackdrop();
         clearRaindrops();
+        clearSplashes();
         rainCountdown = 0.35;
         syncRainVisibility();
 
@@ -415,6 +421,59 @@
         raindrops = [];
     }
 
+    function clearSplashes() {
+        splashes.forEach((particle) => particle.el.remove());
+        splashes = [];
+    }
+
+    // A fast splash on the cursor: a few tiny glass droplets fan upward
+    // and outward, gravity pulls them back down, and they fade to
+    // opacity 0 within a fraction of a second.
+    function spawnSplash(x, y) {
+        const count = 5 + Math.floor(Math.random() * 4);
+        for (let index = 0; index < count; index += 1) {
+            const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
+            const speed = 40 + Math.random() * 120;
+            const size = 1.5 + Math.random() * 2;
+            const particle = {
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                size,
+                age: 0,
+                lifetime: 0.22 + Math.random() * 0.18,
+                el: document.createElement('div')
+            };
+            particle.el.className = 'ambient-drip ambient-splash-drop';
+            particle.el.style.width = `${size * 2}px`;
+            particle.el.style.height = `${size * 2}px`;
+            particle.el.style.opacity = '1';
+            particle.el.style.transform = `translate(${x - size}px, ${y - size}px)`;
+            dripsContainer.appendChild(particle.el);
+            splashes.push(particle);
+        }
+    }
+
+    function updateSplashes(delta) {
+        for (let index = splashes.length - 1; index >= 0; index -= 1) {
+            const particle = splashes[index];
+            particle.age += delta;
+            if (particle.age >= particle.lifetime) {
+                particle.el.remove();
+                splashes.splice(index, 1);
+                continue;
+            }
+            particle.vy += splashGravity * delta;
+            particle.x += particle.vx * delta;
+            particle.y += particle.vy * delta;
+            const t = particle.age / particle.lifetime;
+            particle.el.style.opacity = String(Math.pow(1 - t, 2));
+            particle.el.style.transform =
+                `translate(${particle.x - particle.size}px, ${particle.y - particle.size}px)`;
+        }
+    }
+
     function smoothstep(t) {
         const clamped = Math.max(0, Math.min(1, t));
         return clamped * clamped * (3 - 2 * clamped);
@@ -437,6 +496,19 @@
             `C ${cx + w * 0.88} ${topY + h * 0.9}, ${cx + w * 0.44} ${topY + h}, ${cx} ${topY + h} ` +
             `C ${cx - w * 0.44} ${topY + h}, ${cx - w * 0.88} ${topY + h * 0.9}, ${cx - w * 0.94} ${topY + h * 0.66} ` +
             `C ${cx - w} ${topY + h * 0.4}, ${cx - w * 0.5} ${topY + h * 0.16}, ${cx} ${topY} Z`;
+    }
+
+    // Fall-phase kinematics: normalized progress f, the drop's center x,
+    // and its offset below the navbar edge. Shared by drip positioning
+    // and the cursor splash check.
+    function fallPosition(drop, age) {
+        const f = (age - drop.growDuration - drop.neckDuration) / drop.fallDuration;
+        const eased = 0.5 * f + 0.5 * f * f;
+        return {
+            f,
+            cx: drop.x + drop.drift * f + Math.sin(f * 7 + drop.phase) * drop.size * 0.15,
+            offsetY: drop.fallDistance * eased
+        };
     }
 
     function positionDrip(drop) {
@@ -469,11 +541,11 @@
                 size, size * (0.55 + 0.45 * n));
         } else {
             // Pinch-off: the teardrop detaches and only moves down.
-            const f = (age - drop.growDuration - drop.neckDuration) / drop.fallDuration;
+            const fall = fallPosition(drop, age);
+            const f = fall.f;
             const relax = smoothstep(Math.min(1, f * 2));
-            const eased = 0.5 * f + 0.5 * f * f;
-            cx = drop.x + drop.drift * f + Math.sin(f * 7 + drop.phase) * size * 0.15;
-            offsetY = drop.fallDistance * eased;
+            cx = fall.cx;
+            offsetY = fall.offsetY;
             opacity = Math.pow(1 - f, 1.4);
             d = teardropPath(cxLocal, size * 1.05,
                 size * (0.95 - 0.05 * relax),
@@ -523,6 +595,7 @@
     function setRainEnabled(enabled) {
         rainEnabled = !!enabled;
         clearRaindrops();
+        clearSplashes();
         rainCountdown = 0.35;
         syncRainVisibility();
     }
@@ -531,7 +604,8 @@
     // backdrop blur, no border, no drawn reflections). A wide bulge grows
     // from the edge, a neck forms and thins until pinch-off, then a
     // teardrop falls straight down while fading to opacity 0. All motion
-    // is monotonic downward: no bounce, no upward movement.
+    // is monotonic downward: no bounce, no upward movement. A falling
+    // drop that reaches the cursor splashes there and is removed.
     function updateRain(delta) {
         if (!rainEnabled || motionQuery.matches) {
             return;
@@ -557,8 +631,28 @@
             if (drop.age >= drop.growDuration + drop.neckDuration + drop.fallDuration) {
                 removeDropElements(drop);
                 raindrops.splice(index, 1);
+                continue;
+            }
+
+            // A falling drop that reaches the cursor splashes on it and is
+            // gone; drops that miss keep falling and fading as before.
+            // Near the end of the fall the drop has already faded out, so
+            // it can no longer splash.
+            if (pointerActive && drop.age > drop.growDuration + drop.neckDuration) {
+                const fall = fallPosition(drop, drop.age);
+                if (fall.f < 0.75) {
+                    const dx = fall.cx - cursorTargetX;
+                    const dy = navbarEdgeY() + fall.offsetY + drop.size * 2 - cursorTargetY;
+                    if (dx * dx + dy * dy <= cursorSplashRadius * cursorSplashRadius) {
+                        spawnSplash(cursorTargetX, cursorTargetY);
+                        removeDropElements(drop);
+                        raindrops.splice(index, 1);
+                    }
+                }
             }
         }
+
+        updateSplashes(delta);
     }
 
     function draw() {
@@ -647,6 +741,7 @@
             rays.style.opacity = '';
             rayCountdown = 7 + Math.random() * 7;
             clearRaindrops();
+            clearSplashes();
             syncRainVisibility();
             draw();
         } else {
