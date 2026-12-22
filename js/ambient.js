@@ -138,6 +138,21 @@
 
     syncGridTriangleFillColors();
 
+    const featherSizeStorageKey = 'portfolio-feather-size';
+    const featherSizeDefaultScale = 1;
+
+    function storedFeatherSizeScale() {
+        try {
+            const stored = window.localStorage.getItem(featherSizeStorageKey);
+            const value = stored === null || stored.trim() === '' ? NaN : Number(stored);
+            return Number.isFinite(value) ? Math.max(0.5, Math.min(2, value / 100)) : featherSizeDefaultScale;
+        } catch (_) {
+            return featherSizeDefaultScale;
+        }
+    }
+
+    let featherSizeScale = storedFeatherSizeScale();
+
     function createFeather(randomY = true) {
         const depth = 0.35 + Math.random() * 0.65;
 
@@ -342,7 +357,7 @@
         }
         const x = feather.baseX + Math.sin(feather.phase) * feather.sway + pointerX * 18 * feather.depth;
         const y = feather.y + pointerY * 12 * feather.depth;
-        const scale = feather.size / 32;
+        const scale = feather.size / 32 * featherSizeScale;
         const image = feather.amber && featherAmberImage ? featherAmberImage : featherImage;
 
         context.save();
@@ -827,6 +842,15 @@
             }
             gridTriangleLevels[detail.name] = Math.max(0, Math.min(2, detail.value));
             syncGridTriangleFillColors();
+            draw();
+        });
+
+        window.addEventListener('portfolio:feathersizechange', (event) => {
+            const detail = event.detail || {};
+            if (!Number.isFinite(detail.scale)) {
+                return;
+            }
+            featherSizeScale = Math.max(0.5, Math.min(2, detail.scale));
             draw();
         });
 

@@ -606,6 +606,10 @@ body.ambient-nav-open #nav-container {
     margin-top: 12px;
 }
 
+.ambient-feather-controls {
+    margin-top: 10px;
+}
+
 .ambient-triangle-controls {
     margin-top: 14px;
     padding-top: 12px;
@@ -635,7 +639,8 @@ body.ambient-nav-open #nav-container {
     font: 11px/1.4 monospace;
 }
 
-.ambient-triangle-slider {
+.ambient-triangle-slider,
+.ambient-feather-slider {
     display: block;
     width: 100%;
     margin: 6px 0 12px;

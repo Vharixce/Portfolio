@@ -83,6 +83,62 @@ function updateGridTrianglePreference(name, value, persist = false) {
     publishGridTrianglePreference(name);
 }
 
+const featherSizePreference = {
+    inputId: 'ambient-feather-size',
+    outputId: 'ambient-feather-size-value',
+    storageKey: 'portfolio-feather-size'
+};
+const featherSizeDefault = 100;
+
+function normalizeFeatherSize(value) {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? Math.max(50, Math.min(200, Math.round(numeric))) : featherSizeDefault;
+}
+
+function storedFeatherSize() {
+    try {
+        const stored = window.localStorage.getItem(featherSizePreference.storageKey);
+        return stored === null || stored.trim() === '' ? featherSizeDefault : normalizeFeatherSize(stored);
+    } catch (_) {
+        return featherSizeDefault;
+    }
+}
+
+let featherSizeValue = storedFeatherSize();
+
+function syncFeatherSizeControl() {
+    const input = document.getElementById(featherSizePreference.inputId);
+    const output = document.getElementById(featherSizePreference.outputId);
+    const valueText = `${featherSizeValue}%`;
+
+    if (input) {
+        input.value = String(featherSizeValue);
+        input.setAttribute('aria-valuetext', valueText);
+    }
+    if (output && output.textContent !== valueText) {
+        output.textContent = valueText;
+    }
+}
+
+function publishFeatherSize() {
+    window.dispatchEvent(new CustomEvent('portfolio:feathersizechange', {
+        detail: { scale: featherSizeValue / 100 }
+    }));
+}
+
+function updateFeatherSize(value, persist = false) {
+    featherSizeValue = normalizeFeatherSize(value);
+    syncFeatherSizeControl();
+    if (persist) {
+        try {
+            window.localStorage.setItem(featherSizePreference.storageKey, String(featherSizeValue));
+        } catch (_) {
+            // The setting still applies when storage is unavailable.
+        }
+    }
+    publishFeatherSize();
+}
+
 function visualPreference(name) {
     try {
         return window.localStorage.getItem(visualPreferences[name].storageKey) !== 'false';
@@ -490,6 +546,7 @@ function syncAmbientMenu() {
         }
     });
     syncGridTriangleControls();
+    syncFeatherSizeControl();
     applyTopColor(activeTopColor);
     applyGlowColor(activeGlowColor);
     syncTopColorPicker();
@@ -507,6 +564,7 @@ function resetAmbientSettings() {
         Object.keys(gridTrianglePreferences).forEach((name) => {
             window.localStorage.removeItem(gridTrianglePreferences[name].storageKey);
         });
+        window.localStorage.removeItem(featherSizePreference.storageKey);
         window.localStorage.removeItem(topColorStorageKey);
         window.localStorage.removeItem(glowColorStorageKey);
     } catch (_) {
@@ -519,6 +577,9 @@ function resetAmbientSettings() {
         gridTriangleValues[name] = gridTriangleDefault;
         publishGridTrianglePreference(name);
     });
+
+    featherSizeValue = featherSizeDefault;
+    publishFeatherSize();
 
     activeTopColor = topColorDefault;
     activeGlowColor = glowColorDefault;
@@ -674,6 +735,10 @@ document.addEventListener('input', function (event) {
     if (!event.target) {
         return;
     }
+    if (event.target.id === featherSizePreference.inputId) {
+        updateFeatherSize(event.target.value);
+        return;
+    }
     const name = Object.keys(gridTrianglePreferences).find(
         (key) => gridTrianglePreferences[key].inputId === event.target.id
     );
@@ -684,6 +749,10 @@ document.addEventListener('input', function (event) {
 
 document.addEventListener('change', function (event) {
     if (!event.target) {
+        return;
+    }
+    if (event.target.id === featherSizePreference.inputId) {
+        updateFeatherSize(event.target.value, true);
         return;
     }
     const name = Object.keys(gridTrianglePreferences).find(
@@ -716,6 +785,7 @@ applyGlowColor(storedGlowColor());
 syncAmbientMenu();
 Object.keys(visualPreferences).forEach((name) => publishVisualPreference(name, visualPreference(name)));
 Object.keys(gridTriangleValues).forEach((name) => publishGridTrianglePreference(name));
+publishFeatherSize();
 
 if (window.tailwind) {
     window.tailwind.config = {
