@@ -594,6 +594,123 @@ function resetAmbientSettings() {
     syncAmbientMenu();
 }
 
+let lightboxElements = null;
+let lightboxReturnFocus = null;
+
+function directLightboxLink(image) {
+    const link = image.closest('a[href]');
+    if (!link) {
+        return null;
+    }
+    return link.href === (image.currentSrc || image.src) ? link : null;
+}
+
+function canOpenLightbox(image) {
+    if (!image || image.closest('#ambient-lightbox, #nav-container, #footer-container')) {
+        return false;
+    }
+    const interactive = image.parentElement && image.parentElement.closest('a, button, [role="button"]');
+    if (!interactive) {
+        return true;
+    }
+    return interactive.tagName === 'A' && directLightboxLink(image) === interactive;
+}
+
+function syncLightboxImages() {
+    document.querySelectorAll('body img:not([data-no-lightbox])').forEach((image) => {
+        if (!canOpenLightbox(image)) {
+            return;
+        }
+        image.classList.add('ambient-lightbox-trigger');
+        if (!image.closest('a[href]')) {
+            const label = image.alt.trim();
+            image.tabIndex = 0;
+            image.setAttribute('role', 'button');
+            image.setAttribute('aria-label', `Enlarge image${label ? `: ${label}` : ''}`);
+        }
+    });
+}
+
+function ensureLightbox() {
+    if (lightboxElements || !document.body) {
+        return lightboxElements;
+    }
+
+    const root = document.createElement('div');
+    root.id = 'ambient-lightbox';
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Image preview');
+    root.innerHTML = `
+        <div class="ambient-lightbox-panel">
+            <button type="button" class="ambient-lightbox-close" data-lightbox-close aria-label="Close image preview">Close</button>
+            <img class="ambient-lightbox-image" alt="">
+            <p class="ambient-lightbox-caption"></p>
+        </div>`;
+    document.body.appendChild(root);
+
+    const elements = {
+        root: root,
+        image: root.querySelector('.ambient-lightbox-image'),
+        caption: root.querySelector('.ambient-lightbox-caption'),
+        closeButton: root.querySelector('.ambient-lightbox-close')
+    };
+    root.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (event.target === root || event.target.closest('[data-lightbox-close]')) {
+            closeLightbox();
+        }
+    });
+    lightboxElements = elements;
+    return elements;
+}
+
+function openLightbox(image) {
+    const elements = ensureLightbox();
+    if (!elements) {
+        return;
+    }
+
+    const active = document.activeElement;
+    lightboxReturnFocus = active && active !== document.body ? active : image;
+    elements.image.src = image.currentSrc || image.src;
+    elements.image.alt = image.alt || '';
+
+    const figure = image.closest('figure');
+    const next = image.nextElementSibling;
+    const caption = figure ? figure.querySelector('figcaption') : (next && next.tagName === 'P' ? next : null);
+    elements.caption.textContent = caption ? caption.textContent.trim() : (image.alt || '');
+    elements.root.hidden = false;
+    document.body.classList.add('ambient-lightbox-open');
+    elements.closeButton.focus({ preventScroll: true });
+}
+
+function closeLightbox() {
+    if (!lightboxElements || lightboxElements.root.hidden) {
+        return false;
+    }
+
+    lightboxElements.root.hidden = true;
+    lightboxElements.image.removeAttribute('src');
+    lightboxElements.image.alt = '';
+    lightboxElements.caption.textContent = '';
+    document.body.classList.remove('ambient-lightbox-open');
+
+    const returnFocus = lightboxReturnFocus;
+    lightboxReturnFocus = null;
+    if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') {
+        returnFocus.focus({ preventScroll: true });
+    }
+    return true;
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncLightboxImages, { once: true });
+} else {
+    syncLightboxImages();
+}
+
 // Delegate navigation events because layout.html is loaded asynchronously.
 document.addEventListener('input', function (event) {
     if (!event.target || event.target.id !== 'ambient-color-hex') {
@@ -621,6 +738,14 @@ document.addEventListener('change', function (event) {
 
 document.addEventListener('click', function (event) {
     if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const lightboxImage = event.target.closest('body img:not([data-no-lightbox])');
+    if (lightboxImage && canOpenLightbox(lightboxImage)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openLightbox(lightboxImage);
         return;
     }
 
@@ -771,6 +896,26 @@ document.addEventListener('change', function (event) {
 });
 
 document.addEventListener('keydown', function (event) {
+    if (lightboxElements && !lightboxElements.root.hidden) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeLightbox();
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            lightboxElements.closeButton.focus({ preventScroll: true });
+        }
+        return;
+    }
+
+    const trigger = event.target instanceof Element
+        ? event.target.closest('img.ambient-lightbox-trigger')
+        : null;
+    if (trigger && !trigger.closest('a[href]') && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        openLightbox(trigger);
+        return;
+    }
+
     if (event.key !== 'Escape') {
         return;
     }
