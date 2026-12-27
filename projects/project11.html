@@ -71,132 +71,71 @@
 <div id="nav-container"></div>
 
 <!-- Hero Section -->
-<section class="pt-32 pb-10 text-center relative" style="background-image: url('../images/projectRemminBanner.png'); background-size: cover; background-position: center;">
-    <!-- Gradient overlay -->
-    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70"></div>
+<section class="pt-32 pb-12 text-center relative" style="background-image: url('../images/projectRemminBanner.png'); background-size: cover; background-position: center top;">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-neutral-950"></div>
 
     <div class="container mx-auto px-4 relative z-10">
-        <div class="max-w-2xl mx-auto">
+        <div class="max-w-3xl mx-auto">
+            <img src="../images/projectRemminLogo.png" alt="Remmin logo" class="w-20 h-20 object-contain mx-auto mb-4">
             <h1 class="text-4xl font-bold mt-4 mb-2 tracking-in-expand text-neutral-50">Remmin</h1>
-            <p class="text-xl mb-8 opacity-90 text-neutral-200">Local-first notes, calendar & drawing web app</p>
-            <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
-                Back to Projects
-            </a>
-
-            <div class="flex flex-wrap gap-2 mb-0 justify-center mt-6">
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">HTML</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">CSS</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">JavaScript</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">IndexedDB</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">PWA</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">WebAssembly</span>
-                <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">AI (STT/TTS)</span>
-                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">i18n</span>
+            <p class="text-xl mb-8 opacity-90 text-neutral-200">Online workspace and calendar</p>
+            <div class="flex flex-wrap gap-3 justify-center mb-5">
+                <a href="https://github.com/Vharixce/Remmin/releases/latest" target="_blank" rel="noopener noreferrer" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
+                    Download Windows EXE
+                </a>
+                <a href="https://vharixce.github.io/Remmin/" target="_blank" rel="noopener noreferrer" class="inline-block bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-neutral-100 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1">
+                    Open live app
+                </a>
             </div>
+            <p class="text-sm mb-8">
+                <span class="block sm:inline text-emerald-400">Windows desktop EXE: available</span>
+                <span class="hidden sm:inline text-neutral-500"> | </span>
+                <span class="block sm:inline text-amber-400">Android APK: in the works</span>
+            </p>
         </div>
     </div>
 </section>
 
-<!-- Project Section with Split Layout -->
-<section class="py-20 bg-neutral-950 text-neutral-100">
-    <div class="container mx-auto px-4">
-        <div class=" rounded-lg overflow-hidden shadow-lg  hover:shadow-xl transition-shadow">
-
-            <!-- Project Header -->
-            <div class="p-8 text-center">
-                <h4 class="text-3xl font-bold mb-4 text-neutral-100">Featured Project: "Remmin"</h4>
+<!-- Project Section -->
+<section class="py-16 bg-neutral-950 text-neutral-100">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <div class="rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+            <div class="p-8 md:p-10 text-center">
+                <h2 class="text-3xl font-bold mb-4 text-neutral-100">Everything in one workspace</h2>
+                <p class="max-w-3xl mx-auto text-neutral-300 leading-relaxed">
+                    Remmin combines notes, files, drawings, project boards and calendar reminders. The latest version adds workspace tabs, broader AI voice commands and an auto-updating Windows desktop EXE.
+                </p>
             </div>
 
-            <!-- Split Layout Container -->
-            <div class="relative">
-                <!-- Vertical Line -->
-                <div class="hidden md:block absolute top-0 left-1/2 h-full w-1 bg-neutral-200  md:w-1.4"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 px-6 md:px-8">
+                <figure class="rounded-lg overflow-hidden shadow-lg m-0">
+                    <a href="../images/projectRemminWorkspace.png" target="_blank" rel="noopener noreferrer" class="block">
+                        <img src="../images/projectRemminWorkspace.png" alt="Real Remmin workspace screenshot with dummy notes, folders and files" class="w-full h-auto object-cover" loading="lazy" decoding="async">
+                    </a>
+                    <figcaption class="p-3 text-sm text-neutral-400 text-center">Workspace</figcaption>
+                </figure>
+                <figure class="rounded-lg overflow-hidden shadow-lg m-0">
+                    <a href="../images/projectRemminNote.png" target="_blank" rel="noopener noreferrer" class="block">
+                        <img src="../images/projectRemminNote.png" alt="Real Remmin note editor screenshot with dummy content" class="w-full h-auto object-cover" loading="lazy" decoding="async">
+                    </a>
+                    <figcaption class="p-3 text-sm text-neutral-400 text-center">Notes</figcaption>
+                </figure>
+            </div>
 
-                <!-- Content Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 min-h-[600px]">
+            <figure class="rounded-lg overflow-hidden shadow-lg mx-6 md:mx-8 mt-6 mb-0">
+                <a href="../images/projectRemminCalendar.png" target="_blank" rel="noopener noreferrer" class="block">
+                    <img src="../images/projectRemminCalendar.png" alt="Real Remmin calendar screenshot with dummy appointments" class="w-full h-auto object-cover" loading="lazy" decoding="async">
+                </a>
+                <figcaption class="p-3 text-sm text-neutral-400 text-center">Calendar and reminders</figcaption>
+            </figure>
 
-                    <!-- Left Side - Images and Videos -->
-                    <div class="p-0 pr-12 space-y-8">
-                        <div class=" rounded-lg  transform  transition-transform duration-300">
-                            <img src="../images/projectRemmin.png" alt="Remmin Main View" class="w-full h-auto object-cover rounded border border-neutral-600 mb-2" />
-                            <p class="text-sm text-neutral-400 text-center">Remmin — local-first notes, calendar & drawing</p>
-                        </div>
-
-                        <div class=" rounded-lg  transform  transition-transform duration-300 text-center">
-                            <a href="https://vharixce.github.io/Remmin/" target="_blank" rel="noopener noreferrer"
-                               class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
-                                Open the live app
-                            </a>
-                            <p class="text-sm text-neutral-400 text-center mt-2">vharixce.github.io/Remmin</p>
-                        </div>
-                    </div>
-
-                    <!-- Right Side - Text Content -->
-                    <div class="px-8 pl-12 flex flex-col ">
-                        <div class="max-w-xl">
-                            <div class="mb-8">
-                                <h5 class="text-xl font-semibold mb-4 text-amber-500">Project Overview</h5>
-                                <p class="mb-6 text-neutral-300 leading-relaxed">
-                                    Remmin is a local-first notes, calendar and drawing web app. All data is stored
-                                    directly in the browser using IndexedDB — no server, account or sign-up required.
-                                    Notes can contain text, collages, freehand drawings with sticky notes and arrows,
-                                    and project boards, all organised in a folder tree. A built-in calendar handles
-                                    scheduling with alarms and optional email notifications. The app is installable
-                                    as a PWA and works fully offline.
-                                </p>
-                                <p class="mb-6 text-neutral-300 leading-relaxed">
-                                    Optionally, Remmin keeps a synced copy of your data on GitHub or on your own
-                                    server, so notes stay available across devices. Try it live at
-                                    <a href="https://vharixce.github.io/Remmin/" target="_blank" rel="noopener noreferrer" class="text-amber-500 hover:underline">vharixce.github.io/Remmin</a>.
-                                </p>
-                            </div>
-
-                            <div class="mb-8">
-                                <h5 class="text-xl font-semibold mb-4 text-amber-500">Technical Design</h5>
-                                <p class="mb-4 text-neutral-300 leading-relaxed">
-                                    Remmin is built in plain HTML, CSS and JavaScript — no build step, no framework,
-                                    no npm. The entire application logic lives in a single <code class="bg-neutral-800 px-1 rounded text-amber-400 text-sm">app.js</code>
-                                    of roughly 26,000 lines. Persistence is handled through IndexedDB, with JSON
-                                    export/import for backups. A custom i18n system provides the interface in
-                                    8 languages.
-                                </p>
-                                <p class="mb-4 text-neutral-300 leading-relaxed">
-                                    The app integrates AI-powered speech features: speech-to-text via OpenAI and
-                                    Mistral Voxtral, a "Dictate" mode that turns voice commands into structured
-                                    actions, and meeting transcription with speaker diarization. Text-to-speech
-                                    runs fully offline in the browser through Piper neural TTS compiled to
-                                    WebAssembly (ONNX runtime), with voice models cached in the browser.
-                                    Email reminders are sent by a GitHub Actions workflow, and an optional
-                                    minimal Node.js sync server allows self-hosted synchronisation.
-                                </p>
-                            </div>
-
-                            <div class="mb-8">
-                                <div class="flex flex-wrap gap-2 mb-6">
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">HTML</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">CSS</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">JavaScript</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">IndexedDB</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">PWA</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">WebAssembly</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Piper TTS</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">OpenAI</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">Mistral Voxtral</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-2 py-1 rounded text-xs">GitHub Actions</span>
-                                    <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">i18n</span>
-                                </div>
-                            </div>
-
-                            <div class="space-y-4">
-                                <div class="mt-6">
-                                    <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
-                                        ← Back to All Projects
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="p-8 md:p-10 text-center">
+                <p class="max-w-3xl mx-auto mb-8 text-sm text-neutral-400 leading-relaxed">
+                    Built with plain HTML, CSS and JavaScript, with IndexedDB, Electron, optional E2EE sync and AI STT/TTS.
+                </p>
+                <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
+                    Back to all projects
+                </a>
             </div>
         </div>
     </div>
