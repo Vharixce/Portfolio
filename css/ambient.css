@@ -374,15 +374,17 @@ a[class*="from-amber-600"] {
 a[class*="from-amber-600"]::after {
     content: "";
     position: absolute;
-    top: -200%;
-    bottom: -200%;
-    left: -45%;
-    width: 38%;
+    inset: 0;
+    border-radius: inherit;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.24), transparent);
+    background: linear-gradient(115deg,
+            transparent 35%,
+            rgba(253, 230, 138, 0.24) 50%,
+            transparent 65%);
+    background-size: 250% 250%;
+    background-position: 100% 100%;
     filter: blur(var(--glass-blur, 1.5px));
     opacity: 0;
-    transform: rotate(22deg) translateX(-180%);
 }
 
 a[class*="from-amber-600"]:hover {
@@ -398,26 +400,28 @@ a[class*="from-amber-600"]:hover::after {
     animation: ambient-button-reflection 870ms ease both;
 }
 
-/* One left-to-right sweep with the existing 225ms opening and a single end fade. */
+/* One full-button diagonal sweep. The oversized gradient starts and ends
+   outside the button, so the reflection also crosses the corners of wide
+   buttons instead of leaving the upper-right edge untouched. */
 @keyframes ambient-button-reflection {
     0% {
         opacity: 0;
-        transform: rotate(22deg) translateX(-180%);
+        background-position: 100% 100%;
     }
 
     25.862069% {
         opacity: 0.4;
-        transform: rotate(22deg) translateX(160%);
+        background-position: 65% 65%;
     }
 
     80% {
         opacity: 0.4;
-        transform: rotate(22deg) translateX(420%);
+        background-position: 0% 0%;
     }
 
     100% {
         opacity: 0;
-        transform: rotate(22deg) translateX(420%);
+        background-position: 0% 0%;
     }
 }
 
