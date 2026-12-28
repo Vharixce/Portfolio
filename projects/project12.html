@@ -78,7 +78,7 @@
         <div class="max-w-2xl mx-auto">
             <img src="../images/projectSpeechControlLogo.png" alt="Voice Control logo" class="w-16 h-16 object-contain mx-auto mb-2" data-no-lightbox>
             <h1 class="text-4xl font-bold mt-4 mb-2 tracking-in-expand text-neutral-50">Voice Control</h1>
-            <p class="text-xl mb-8 opacity-90 text-neutral-200">Dictation and AI desktop control for Windows</p>
+            <p class="text-xl mb-8 opacity-90 text-neutral-200">Real-time natural conversation and context-aware desktop control for Windows</p>
             <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
                 Back to Projects
             </a>
@@ -132,17 +132,23 @@
                             <div class="mb-8">
                                 <h5 class="text-xl font-semibold mb-4 text-amber-500">Project Overview</h5>
                                 <p class="mb-6 text-neutral-300 leading-relaxed">
-                                    Voice Control is a compact Windows application for dictation, reading text aloud, voice macros and normal AI chat. It types into other programs, presses keys and turns spoken requests into desktop actions.
+                                    Voice Control is a real-time Windows voice companion designed around natural conversation instead of rigid, exact phrases. It listens to what you say, interprets the meaning and context, and understands whether you want to chat, ask it to perform an action on your computer, or have it literally type your words.
                                 </p>
                                 <p class="mb-6 text-neutral-300 leading-relaxed">
-                                    Its AI click and Agent modes use screen captures, Windows UI Automation, OCR and icon detection to find controls across multiple monitors. Multi-step tasks are checked on screen, and sensitive actions ask for confirmation first.
+                                    Its interaction model is derived from OpenAI's Skydive feature. The result is a more fluid way to work: speak naturally, move between chatting and controlling your desktop, and switch to literal dictation when every word needs to be entered exactly as spoken.
+                                </p>
+                                <p class="mb-6 text-neutral-300 leading-relaxed">
+                                    To understand the situation on your computer, Voice Control analyzes many screenshots in real time. It combines that visual context with Windows UI Automation, OCR and icon detection to recognize active windows, visible controls and changes caused by earlier actions across multiple monitors.
+                                </p>
+                                <p class="mb-6 text-neutral-300 leading-relaxed">
+                                    Voice Control can also talk back about its actions and reasoning. It explains how it interpreted a request, narrates progress and describes what it expects to do next, while multi-step tasks are checked against the screen and sensitive actions ask for confirmation first.
                                 </p>
                             </div>
 
                             <div class="mb-8">
                                 <h5 class="text-xl font-semibold mb-4 text-amber-500">Platforms &amp; Technology</h5>
                                 <p class="mb-4 text-neutral-300 leading-relaxed">
-                                    Built in Rust with egui. Speech recognition supports Mistral and OpenAI-compatible providers, while read-aloud supports Windows and Mistral voices.
+                                    Built in Rust with egui. Speech recognition supports Mistral, while read-aloud supports Windows and Mistral voices.
                                 </p>
                                 <p class="text-sm leading-relaxed">
                                     <span class="block sm:inline text-emerald-400">Windows desktop EXE: available</span>
@@ -171,23 +177,43 @@
             <!-- Additional Content Section -->
             <div class="p-8 mt-8 border-t border-neutral-700">
                 <div class="max-w-3xl mx-auto">
-                    <h5 class="text-xl font-semibold mb-4 text-amber-500">AI Agent &amp; Screen Control</h5>
+                    <h5 class="text-xl font-semibold mb-4 text-amber-500">Real-Time Screen Understanding &amp; Spoken Feedback</h5>
                     <img src="../images/projectSpeechControlDetection.png" alt="Voice Control Agent tab with task, AI click, talking and screen-detection settings" class="w-full rounded border border-neutral-600 mb-2" loading="lazy" decoding="async">
-                    <p class="text-sm text-neutral-400 text-center mb-4">Agent tasks, single AI clicks, speech settings and screen-detection controls</p>
+                    <p class="text-sm text-neutral-400 text-center mb-4">Real-time screen detection, agent tasks, AI clicks and speech controls</p>
+                    <p class="text-neutral-300 leading-relaxed">
+                        Voice Control treats the screen as living context rather than a single static image. Repeated screenshot analysis follows changing windows and controls, checks the results of earlier actions and supplies the visual context needed to interpret the current request.
+                    </p>
                 </div>
 
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <h5 class="text-xl font-semibold mt-8 mb-4 text-amber-500">Three Ways to Interact</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <div>
-                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Dictation</h5>
-                        <p class="text-neutral-300 leading-relaxed">Speak into any text field with a hotkey or wake phrase. Choose accurate batch transcription, live text per pause or realtime streaming.</p>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Natural Chat &amp; Read Aloud</h5>
+                        <p class="text-neutral-300 leading-relaxed">Have a normal AI conversation, ask questions and receive answers read aloud with a Windows or Mistral voice. You can also select text in another program and have it read back; casual chat is not treated as a desktop command.</p>
                     </div>
                     <div>
-                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Read Aloud</h5>
-                        <p class="text-neutral-300 leading-relaxed">Select text in another program and have it read back with a Windows or Mistral voice, including spoken AI chat answers.</p>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Computer Commands &amp; Voice Macros</h5>
+                        <p class="text-neutral-300 leading-relaxed">Describe what you want to happen on the desktop and Voice Control interprets the request as clicks, key presses, typed text or a multi-step agent action. Custom voice macros can combine phrases with keys, typed text, clicks, waits and AI clicks to automate repetitive workflows.</p>
                     </div>
                     <div>
-                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Voice Macros</h5>
-                        <p class="text-neutral-300 leading-relaxed">Combine custom phrases with keys, typed text, clicks, waits and AI clicks to automate repetitive desktop workflows.</p>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Literal Dictation</h5>
+                        <p class="text-neutral-300 leading-relaxed">When every word must be entered verbatim, Voice Control types exactly what you say into the active text field instead of treating the sentence as an instruction. It supports a hotkey or wake phrase, plus batch transcription, live text per pause and realtime streaming.</p>
+                    </div>
+                </div>
+
+                <h5 class="text-xl font-semibold mt-10 mb-4 text-amber-500">Real-Time Context &amp; Spoken Reasoning</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Screenshot-Based Context</h5>
+                        <p class="text-neutral-300 leading-relaxed">Many screenshots are analyzed in real time to build an evolving picture of the desktop. Visual analysis works alongside Windows UI Automation, OCR and icon detection to locate controls, follow changes and maintain context across multiple monitors.</p>
+                    </div>
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Real-Time Action Checking</h5>
+                        <p class="text-neutral-300 leading-relaxed">After an action, fresh screen context can be used to check the result before the next step. This helps multi-step agent tasks stay aligned with what is actually happening, while sensitive actions still ask for confirmation first.</p>
+                    </div>
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Spoken Actions &amp; Reasoning</h5>
+                        <p class="text-neutral-300 leading-relaxed">Voice Control can speak back about what it is doing and thinking. It explains its interpretation, narrates progress and talks through the reasoning behind the next action instead of leaving you to guess.</p>
                     </div>
                 </div>
             </div>
