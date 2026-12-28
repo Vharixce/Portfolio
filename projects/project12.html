@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Control - Alexander Menschaart</title>
+    <!-- Include Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Ubuntu Sans', sans-serif;
+        }
+        :root {
+            --accent-amber: rgb(120, 53, 15); /* Amber 600 */
+            --accent-amber-light: rgb(202, 138, 4); /* Amber 500 */
+            --neutral-light: rgb(245, 245, 245);
+            --neutral-medium: rgb(115, 115, 115);
+            --neutral-dark: rgb(23, 23, 23);
+        }
+        .nav-text-hover:hover,
+        .text-hover:hover {
+            animation: neutral-hover-text 0.8s ease-in-out;
+        }
+        .nav-text-hover-cv:hover,
+        .text-hover:hover {
+            animation: amber-hover-text 0.8s ease-in-out;
+        }
+        .bg-hover:hover {
+            animation: amber-hover-bg 0.8s ease-in-out;
+        }
+        @keyframes neutral-hover-text {
+            0%   { color: rgb(245, 245, 245); }
+            50%  { color: var(--accent-amber-light); }
+            100% { color: rgb(245, 245, 245); }
+        }
+        @keyframes amber-hover-text {
+            0%   { color: rgb(245, 245, 245); }
+            50%  { color: var(--accent-amber); }
+            100% { color: rgb(245, 245, 245); }
+        }
+        @keyframes amber-hover-bg {
+            0%   { background-color: var(--accent-amber); }
+            50%  { background-color: var(--accent-amber-light); }
+            100% { background-color: var(--accent-amber); }
+        }
+        .tracking-in-expand {
+            -webkit-animation: tracking-in-expand 2s cubic-bezier(.215, .61, .355, 1.000) both;
+            animation: tracking-in-expand 2s cubic-bezier(.215, .61, .355, 1.000) both;
+        }
+        @-webkit-keyframes tracking-in-expand {
+            0% { letter-spacing: -.5em; opacity: 0 }
+            40% { opacity: .6 }
+            100% { opacity: 1 }
+        }
+        @keyframes tracking-in-expand {
+            0% { letter-spacing: -.5em; opacity: 0 }
+            40% { opacity: .6 }
+            100% { opacity: 1 }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/projects.css">
+</head>
+<body class="text-neutral-100 bg-neutral-950">
+
+<div id="nav-container"></div>
+
+<!-- Hero Section -->
+<section class="pt-32 pb-10 text-center relative" style="background-image: url('../images/projectSpeechControlBanner.png'); background-size: cover; background-position: center top;">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70"></div>
+
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="max-w-2xl mx-auto">
+            <img src="../images/projectSpeechControlLogo.png" alt="Speech Control logo" class="w-16 h-16 object-contain mx-auto mb-2" data-no-lightbox>
+            <h1 class="text-4xl font-bold mt-4 mb-2 tracking-in-expand text-neutral-50">Speech Control</h1>
+            <p class="text-xl mb-8 opacity-90 text-neutral-200">Dictation and AI desktop control for Windows</p>
+            <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
+                Back to Projects
+            </a>
+
+            <div class="flex flex-wrap gap-2 mb-0 justify-center mt-6">
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Rust</span>
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">egui</span>
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Windows</span>
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Speech-to-Text</span>
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">Text-to-Speech</span>
+                <span class="bg-neutral-700 text-neutral-200 px-3 py-1 rounded text-sm">AI Agents</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Project Section with Split Layout -->
+<section class="py-20 bg-neutral-950 text-neutral-100">
+    <div class="container mx-auto px-4">
+        <div class="rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+
+            <!-- Project Header -->
+            <div class="p-8 text-center">
+                <h4 class="text-3xl font-bold mb-4 text-neutral-100">Featured Project: "Speech Control"</h4>
+            </div>
+
+            <!-- Split Layout Container -->
+            <div class="relative">
+                <!-- Vertical Line -->
+                <div class="hidden md:block absolute top-0 left-1/2 h-full w-1 bg-neutral-200 md:w-1.4"></div>
+
+                <!-- Content Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 min-h-[600px]">
+
+                    <!-- Left Side - Images -->
+                    <div class="p-0 pr-12 space-y-8">
+                        <div class="rounded-lg transform transition-transform duration-300">
+                            <img src="../images/projectSpeechControlDictation.png" alt="Speech Control Dictation tab with transcription modes and text output settings" class="w-full h-auto object-cover rounded border border-neutral-600 mb-2" loading="lazy" decoding="async">
+                            <p class="text-sm text-neutral-400 text-center">Dictation with batch, pause-based and realtime transcription modes</p>
+                        </div>
+
+                        <div class="rounded-lg transform transition-transform duration-300">
+                            <img src="../images/projectSpeechControlChat.png" alt="Speech Control Chat tab with the private conversation blurred" class="w-full h-auto object-cover rounded border border-neutral-600 mb-2" loading="lazy" decoding="async">
+                            <p class="text-sm text-neutral-400 text-center">AI chat and voice settings; private conversation content blurred</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Text Content -->
+                    <div class="px-8 pl-12 flex flex-col">
+                        <div class="max-w-xl">
+                            <div class="mb-8">
+                                <h5 class="text-xl font-semibold mb-4 text-amber-500">Project Overview</h5>
+                                <p class="mb-6 text-neutral-300 leading-relaxed">
+                                    Speech Control is a compact Windows application for dictation, reading text aloud, voice macros and normal AI chat. It types into other programs, presses keys and turns spoken requests into desktop actions.
+                                </p>
+                                <p class="mb-6 text-neutral-300 leading-relaxed">
+                                    Its AI click and Agent modes use screen captures, Windows UI Automation, OCR and icon detection to find controls across multiple monitors. Multi-step tasks are checked on screen, and sensitive actions ask for confirmation first.
+                                </p>
+                            </div>
+
+                            <div class="mb-8">
+                                <h5 class="text-xl font-semibold mb-4 text-amber-500">Platforms &amp; Technology</h5>
+                                <p class="mb-4 text-neutral-300 leading-relaxed">
+                                    Built in Rust with egui. Speech recognition supports Mistral and OpenAI-compatible providers, while read-aloud supports Windows and Mistral voices.
+                                </p>
+                                <p class="text-sm leading-relaxed">
+                                    <span class="block sm:inline text-emerald-400">Windows desktop EXE: available</span>
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 mb-8">
+                                <a href="https://github.com/Vharixce/SpeechControl/releases/download/latest/SpeechControl.exe" target="_blank" rel="noopener noreferrer" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
+                                    Download Windows EXE
+                                </a>
+                                <a href="https://github.com/Vharixce/SpeechControl" target="_blank" rel="noopener noreferrer" class="inline-block bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-neutral-100 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1">
+                                    View source on GitHub
+                                </a>
+                            </div>
+
+                            <div class="mt-6">
+                                <a href="../index.html#projects" class="inline-block bg-gradient-to-r from-amber-600 to-amber-400 hover:from-neutral-500 hover:to-neutral-400 text-neutral-50 px-8 py-3 rounded-lg font-medium transition-all transform hover:-translate-y-1 hover:shadow-lg">
+                                    Back to All Projects
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Content Section -->
+            <div class="p-8 mt-8 border-t border-neutral-700">
+                <div>
+                    <h5 class="text-xl font-semibold mb-4 text-amber-500">AI Screen Control</h5>
+                    <img src="../images/projectSpeechControlDetection.png" alt="Speech Control AI overlay with numbered interface targets on the Windows desktop" class="w-full rounded border border-neutral-600 mb-2" loading="lazy" decoding="async">
+                    <p class="text-sm text-neutral-400 text-center mb-4">Numbered UI, OCR and icon targets; private chat content blurred</p>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Dictation</h5>
+                        <p class="text-neutral-300 leading-relaxed">Speak into any text field with a hotkey or wake phrase. Choose accurate batch transcription, live text per pause or realtime streaming.</p>
+                    </div>
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Read Aloud</h5>
+                        <p class="text-neutral-300 leading-relaxed">Select text in another program and have it read back with a Windows or Mistral voice, including spoken AI chat answers.</p>
+                    </div>
+                    <div>
+                        <h5 class="text-xl font-semibold mb-4 text-amber-500">Voice Macros</h5>
+                        <p class="text-neutral-300 leading-relaxed">Combine custom phrases with keys, typed text, clicks, waits and AI clicks to automate repetitive desktop workflows.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<div id="footer-container"></div>
+
+<script>
+    async function loadLayout() {
+        const res = await fetch('../layout.html');
+        if (res.ok) {
+            const text = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            const nav = doc.querySelector('nav');
+            if (nav) document.getElementById('nav-container').appendChild(nav);
+            const footer = doc.querySelector('footer');
+            if (footer) document.getElementById('footer-container').appendChild(footer);
+        } else {
+            console.error('Kon layout.html niet laden');
+        }
+    }
+    loadLayout();
+</script>
+
+<script src="../js/script.js"></script>
+</body>
+</html>
