@@ -168,11 +168,11 @@
 
         <!-- The CV itself, shown after choosing "View on website" -->
         <div id="cv-sheet" class="cv-sheet" hidden>
-            <!-- Left column: photo and personalia -->
+            <!-- Left column: photo and personal details -->
             <aside class="cv-left cv-glass">
                 <img src="../images/me3.jpg" alt="Portrait of Alex" class="cv-photo">
 
-                <h2 class="cv-personalia">Personalia</h2>
+                <h2 class="cv-personalia">Personal details</h2>
                 <div class="cv-row">
                     <span class="cv-label">Name</span>
                     <span class="cv-value"><span class="cv-secret" data-field="name"></span></span>
@@ -306,7 +306,7 @@
                 const footer = doc.querySelector('footer');
                 if (footer) document.getElementById('footer-container').appendChild(footer);
             } else {
-                console.error('Kon layout.html niet laden');
+                console.error('Could not load layout.html');
             }
         }
         loadLayout();

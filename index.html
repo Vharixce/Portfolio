@@ -149,18 +149,18 @@
             <h2 class="text-4xl font-bold text-center mb-0">Who Am I Exactly?</h2>
             <div class="flex flex-col md:flex-row items-center gap-12 relative min-h-[400px]">
 
-                <!-- Afbeelding links -->
+                <!-- Image on the left -->
                 <div class="md:w-1/2 flex justify-center">
                     <img src="images/me3.jpg" alt="My pic"
                         class="rounded-full aspect-square object-cover shadow-xl max-w-[40%] h-auto border border-neutral-700" />
                 </div>
 
-                <!-- Verticale lijn in het midden, dikker en van boven tot beneden -->
+                <!-- Thick vertical line in the center, from top to bottom -->
                 <div
                     class="hidden md:block absolute top-0 left-1/2 h-full w-1 bg-neutral-200 translate-x-[-50%] md:w-1.4">
                 </div>
 
-                <!-- Tekst rechts, uitgelijnd links -->
+                <!-- Text on the right, aligned left -->
                 <div class="md:w-1/2 text-left pb-10 pt-10">
                     <p class="mb-4 text-neutral-200">I am a driven and introspective professional, constantly refining
                         my skills through self-reflection and constructive feedback. While I recognize that perfection
@@ -559,7 +559,7 @@
                 const footer = doc.querySelector('footer');
                 if (footer) document.getElementById('footer-container').appendChild(footer);
             } else {
-                console.error('Kon layout.html niet laden');
+                console.error('Could not load layout.html');
             }
         }
         loadLayout();
